@@ -322,7 +322,8 @@ for(const k in CHORDS){ CHORDS[k].color = css(CHORDS[k].cv); CHORDS[k].dark = cs
 const PROG = ['C','G','Am','F'];
 
 /* ?song=perfect: Perfect (Ed Sheeran) shown in C, C → Am → F → G. Its lyrics are licensed, so the mockup
-   shows sample lyrics written for it, with the chords above them, and plays no melody. */
+   shows sing-along cues where the lyrics go, with the chords above them. The band plays Perfect's chords
+   with its slow swaying feel (no melody), so anyone who knows the song can sing over it. */
 const SONG = new URLSearchParams(location.search).get('song') === 'perfect' ? 'perfect' : 'auld_lang_syne';
 const PH = SONG === 'perfect';
 function setNext(txt){
@@ -332,10 +333,10 @@ function lyricLine(words){   // 3 sung words per bar; first 2 bars = phrase 0, l
   const syl=[]; words.forEach((w,k)=>{ const b=Math.floor(k/3), o=[0,1.5,2.5][k%3], l=[1.5,1,1.5][k%3], join=w.endsWith('-');
     syl.push([b,o,l,null,join?w.slice(0,-1):w,b<2?0:1,join?1:0]); });
   return syl; }
-// Sample lyrics written for the mockup (Perfect's real lyrics are licensed)
+// Sing-along cues where the lyrics go (Perfect's real lyrics are licensed; the full song comes with the license)
 const PERFECT_LINES = [
-  { chords:[['C','C'],['Am','Am'],['F','F'],['G','G']], syl:lyricLine(['Take','my','hand,','walk','with','me','through','the','night','un-','der','stars']) },
-  { chords:[['C','C'],['Am','Am'],['F','F'],['G','G']], syl:lyricLine(['you','and','I,','hearts','in','time,','one','more','song','till','the','light']) },
+  { chords:[['C','C'],['Am','Am'],['F','F'],['G','G']], syl:lyricLine(['♪','Sing','along:','verse,','line','1','♪','Sing','along:','verse,','line','2']) },
+  { chords:[['C','C'],['Am','Am'],['F','F'],['G','G']], syl:lyricLine(['♪','Sing','along:','verse,','line','3','♪','Sing','along:','verse,','line','4']) },
 ];
 
 /* Auld Lang Syne (traditional, public domain): our own chord chart in C.
@@ -379,7 +380,8 @@ const SONGS = [
 ].filter(x => !(PH && x[0]==='Perfect'));
 const TOTAL_LOOPS = 6;          // 6 lines × 4 bars = the verse 3 times; 2 hits per bar
 const PERFECT = 0.085, GOOD = 0.19, AHEAD = 2.6;
-const START_BPM = 76, MIN_BPM = 64, MAX_BPM = 120;
+// Perfect mode: a slow sway (each beat splits in 3, like 12/8), so tempos run lower
+const START_BPM = PH ? 63 : 76, MIN_BPM = PH ? 54 : 64, MAX_BPM = PH ? 84 : 120, STEP = PH ? 4 : 6;
 const KEYMAP = {a:'C', s:'G', d:'Am', f:'F', '1':'C', '2':'G', '3':'Am', '4':'F'};
 
 /* ================= tracking (prototype: console) ================= */
@@ -476,11 +478,11 @@ function noise(t, dur, type, freq, peak, dest=bus){
   const s=ctx.createBufferSource(); s.buffer=noiseBuf; const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq;
   const g=ctx.createGain(); env(g,t,0.002,peak,dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t+dur+0.05);
 }
-function kick(t){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine';
-  o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(48,t+0.12); env(g,t,0.003,0.95,0.28);
+function kick(t,v=1){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(48,t+0.12); env(g,t,0.003,0.95*v,0.28);
   o.connect(g); g.connect(bus); o.start(t); o.stop(t+0.32); }
-function snare(t){ noise(t,0.16,'highpass',1300,0.30);
-  const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.value=190; env(g,t,0.002,0.16,0.08); o.connect(g); g.connect(bus); o.start(t); o.stop(t+0.1); }
+function snare(t,v=1){ noise(t,0.16,'highpass',1300,0.30*v);
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.value=190; env(g,t,0.002,0.16*v,0.08); o.connect(g); g.connect(bus); o.start(t); o.stop(t+0.1); }
 function hat(t,v=0.07){ noise(t,0.045,'highpass',7500,v); }
 function crash(t){ noise(t,1.8,'highpass',4500,0.22); }
 function click(t,accent){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.value=accent?1760:1320;
@@ -488,6 +490,12 @@ function click(t,accent){ const o=ctx.createOscillator(), g=ctx.createGain(); o.
 function bassNote(m,t,dur){ const o=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
   o.type='sawtooth'; o.frequency.value=mtof(m); f.type='lowpass'; f.frequency.value=750; f.Q.value=3;
   env(g,t,0.01,0.2,dur); o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t+dur+0.05); }
+// picked guitar note for the swaying arpeggio
+function pluck(m,t,dur,v=1){ const o=ctx.createOscillator(), o2=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+  o.type='triangle'; o2.type='sawtooth'; o.frequency.value=mtof(m); o2.frequency.value=mtof(m); o2.detune.value=5;
+  f.type='lowpass'; f.frequency.setValueAtTime(2600,t); f.frequency.exponentialRampToValueAtTime(700,t+dur);
+  env(g,t,0.004,0.075*v,dur); o.connect(f); o2.connect(f); f.connect(g); g.connect(bus); o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05); }
+const ARP = [1,2,3,4,3,2];   // voicing indices, twice per bar: 12 picked notes, the classic slow-ballad sway
 // the "voice": melody line the lyrics follow
 function melNote(m,t,dur){ const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), g2=ctx.createGain();
   o.type='triangle'; o.frequency.value=mtof(m); o2.type='sine'; o2.frequency.value=mtof(m+12);
@@ -575,11 +583,11 @@ function adapt(prevLoop, start){
   const acc = ns.reduce((a,n)=>a+score[n.judged],0)/ns.length;
   let msg=null;
   if(acc>=0.85){
-    if(S.hints && S.bpm>=82){ S.hints=false; msg='Color hints off. You know these!'; }
-    else if(S.bpm<MAX_BPM){ S.bpm=Math.min(MAX_BPM,S.bpm+6); msg=`🔥 Speeding up → ${S.bpm} BPM`; }
+    if(S.hints && S.bpm>=START_BPM+6){ S.hints=false; msg='Color hints off. You know these!'; }
+    else if(S.bpm<MAX_BPM){ S.bpm=Math.min(MAX_BPM,S.bpm+STEP); msg=`🔥 Speeding up → ${S.bpm} BPM`; }
   } else if(acc<0.55){
     if(!S.hints){ S.hints=true; msg='Hints back on. Take a breath'; }
-    else if(S.bpm>MIN_BPM){ S.bpm=Math.max(MIN_BPM,S.bpm-6); msg=`Slowing down → ${S.bpm} BPM`; }
+    else if(S.bpm>MIN_BPM){ S.bpm=Math.max(MIN_BPM,S.bpm-STEP); msg=`Slowing down → ${S.bpm} BPM`; }
   }
   if(msg){ S.toasts.push({t:start, msg}); track('chordjam_difficulty_adjusted', {after_loop:prevLoop, accuracy:+acc.toFixed(2), bpm:S.bpm, hints:S.hints}); }
 }
@@ -595,7 +603,16 @@ function makeLoop(){
     S.bars.push(barT);
     for(let i=0;i<4;i++){
       const t = barT + i*beat, ch = L.chords[b][i<2?0:1]; S.beats.push(t);
-      if(fin){ if(i===0){ kick(t); crash(t); bassNote(CHORDS[ch].bass, t, beat*3.6); } }
+      if(PH){   // slow sway: 3 picked notes per beat, soft kick on 1 and 3, soft backbeat on 2 and 4
+        const v = CHORDS[ch].voicing, e = beat/3;
+        if(fin){ if(i===0){ kick(t,0.6); strum(ch, t, 0.8); bassNote(CHORDS[ch].bass, t, beat*3.6); } }
+        else {
+          for(let j=0;j<3;j++) pluck(v[ARP[(i*3+j)%6]], t+j*e, e*2.2, j===0?1:0.7);
+          if(i===0||i===2){ kick(t,0.55); bassNote(CHORDS[ch].bass, t, beat*1.9); } else snare(t,0.45);
+          hat(t+e, 0.02); hat(t+2*e, 0.025);
+        }
+      }
+      else if(fin){ if(i===0){ kick(t); crash(t); bassNote(CHORDS[ch].bass, t, beat*3.6); } }
       else {
         if(i===0||i===2) kick(t); else snare(t);
         hat(t, 0.06); hat(t+beat/2, 0.035);
