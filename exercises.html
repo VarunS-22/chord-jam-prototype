@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1360">
+<title>Chord Jam · chord exercises and theory visuals</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E&display=block" rel="stylesheet">
+<style>
+:root{--bg:#131F24;--card:#202F36;--line:#37464F;--key:#52656D;--lip:#37464F;--text:#F1F7FB;--sub:#8EA0AA;--dim:#52656D;
+  --green:#93D333;--green-d:#79B933;--blue:#1CB0F6;--blue-d:#1899D6;--gold:#FFC800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',system-ui,sans-serif;background:#0B1316;color:var(--text);padding:48px 0 96px}
+.wrap{width:1296px;margin:0 auto}
+header h1{font:900 38px/1.1 'Nunito'}
+header p{font:700 17px/1.45 'Nunito';color:var(--sub);margin-top:10px;max-width:900px}
+.legend{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.legend span{font:800 13px/1 'Nunito';padding:7px 11px;border-radius:10px;background:#16232A;border:2px solid #22313A;color:var(--sub)}
+.legend b{color:var(--text)}
+.part{font:900 15px/1 'Nunito';letter-spacing:1.4px;text-transform:uppercase;color:var(--blue);margin:64px 0 0}
+.part.team{color:var(--gold)}
+
+/* ---------- exercise cards ---------- */
+.card{margin-top:30px;padding-top:30px;border-top:2px solid #1A272D}
+.card .num{font:800 13px/1 'Nunito';letter-spacing:1.1px;text-transform:uppercase;color:var(--sub)}
+.card h2{font:900 28px/1.15 'Nunito';margin:6px 0 20px}
+.row{display:flex;gap:40px;align-items:center}
+aside{flex:1;min-width:0}
+.reuse{display:inline-block;font:800 13px/1.2 'Nunito';color:var(--bg);background:var(--green);border-radius:9px;padding:7px 10px;margin-bottom:16px}
+aside h4{font:900 13px/1 'Nunito';letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin:0 0 7px}
+aside p{font:700 16px/1.45 'Nunito';margin-bottom:16px}
+aside p b{color:#fff}
+.tm{background:#16232A;border-left:4px solid var(--gold);border-radius:4px 12px 12px 4px;padding:14px 16px}
+.tm h4{color:var(--gold)}
+.tm p{font-size:15px;color:#C9D6DD;margin:0}
+
+/* ---------- phone (landscape Music lesson) ---------- */
+.ph{position:relative;width:844px;height:390px;flex:none;background:var(--bg);border-radius:42px;overflow:hidden;
+  box-shadow:0 0 0 10px #2a2a2c,0 24px 60px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:8px;padding:14px 26px 18px}
+.tb{display:flex;align-items:center;gap:14px;height:30px;flex:none}
+.x{font:800 24px/1 'Nunito';color:var(--dim)}
+.pb{flex:1;height:14px;background:var(--line);border-radius:10px;overflow:hidden}
+.pb i{display:block;height:100%;background:#CE82FF;border-radius:10px}
+.en{display:flex;align-items:center;gap:4px;font:900 19px/1 'Nunito';color:var(--gold)}
+.q{font:900 22px/1.2 'Nunito';flex:none}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:16px;position:relative}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+
+/* keyboard, as in Music lessons */
+.kbd{position:relative;display:flex;gap:4px;flex:none}
+.wk{position:relative;flex:1;min-width:0;background:var(--key);border-radius:9px;box-shadow:0 5px 0 var(--lip)}
+.wk span{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:900 16px/1 'Nunito';color:var(--nc)}
+.wk.lit{background:var(--c)} .wk.lit span{color:var(--bg)}
+.wk.tg{outline:3px dashed var(--t);outline-offset:-7px}
+.wk.sh{box-shadow:0 5px 0 var(--lip),inset 0 0 0 4px #fff}
+.bk{position:absolute;top:0;height:54%;background:var(--card);border-radius:0 0 7px 7px;box-shadow:0 4px 0 #16232A;z-index:2}
+/* chord pads either side of the keyboard (the Chord Jam deck) */
+.deck{flex:none;display:grid;grid-template-columns:1fr 1fr 4.4fr 1fr 1fr;gap:10px;height:96px}
+.pad{border-radius:16px;background:var(--key);box-shadow:0 6px 0 var(--lip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px}
+.pad b{font:900 31px/1 'Nunito';color:var(--c)}
+.pad i{font:800 11px/1 'Nunito';font-style:normal;color:var(--text);opacity:.7}
+.pad.on{background:var(--c);transform:translateY(4px);box-shadow:0 2px 0 var(--lip)} .pad.on b,.pad.on i{color:var(--bg);opacity:1}
+
+/* tiles and cards */
+.nt{width:60px;height:60px;border-radius:15px;background:var(--c);box-shadow:0 5px 0 var(--d);display:flex;align-items:center;justify-content:center;font:900 27px/1 'Nunito';color:var(--bg);flex:none}
+.nt.used{background:transparent;box-shadow:none;border:2px dashed var(--line);color:transparent}
+.nt.lift{transform:translateY(-12px) rotate(-7deg);box-shadow:0 5px 0 var(--d),0 18px 26px rgba(0,0,0,.55)}
+.cc{position:relative;width:98px;height:80px;border-radius:16px;background:var(--card);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);
+  display:flex;align-items:center;justify-content:center;font:900 31px/1 'Nunito';color:var(--c);flex:none}
+.cc.fill{background:var(--c);border-color:var(--c);box-shadow:0 5px 0 var(--d);color:var(--bg)}
+.cc.qm{border-style:dashed;box-shadow:none;color:var(--sub)}
+.cc.sm{width:74px;height:56px;font-size:23px;border-radius:13px}
+.cc.dim{opacity:.55}
+.cc .ok{position:absolute;top:-10px;right:-10px;width:26px;height:26px;border-radius:50%;background:var(--green);color:var(--bg);font:900 16px/26px 'Nunito';text-align:center;box-shadow:0 3px 0 var(--green-d)}
+.cc .new,.nt .new{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);font:900 10px/1 'Nunito';letter-spacing:.6px;padding:4px 6px;border-radius:6px}
+.job{font:900 11px/1 'Nunito';letter-spacing:1px;color:var(--sub);text-align:center;margin-top:8px}
+.dash{font:900 22px/1 'Nunito';color:var(--dim)}
+.spk{width:66px;height:66px;border-radius:17px;background:var(--blue);box-shadow:0 5px 0 var(--blue-d);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.spk:active{transform:translateY(5px);box-shadow:none}
+.chip{font:800 14px/1.3 'Nunito';color:var(--text);background:#1A2A31;border:2px solid var(--line);border-radius:14px;padding:10px 13px;max-width:210px}
+.chip b{color:var(--gold)}
+.lbl{font:900 13px/1 'Nunito';color:var(--sub);letter-spacing:.8px;width:44px}
+.slots{display:flex;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+.bank{display:flex;gap:10px}
+.btn{border:0;border-radius:16px;padding:16px 28px;font:900 16px/1 'Nunito';letter-spacing:.8px;color:var(--bg);background:var(--green);box-shadow:0 5px 0 var(--green-d)}
+.ans{flex:1;border:2px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line);padding:20px 10px;font:900 18px/1 'Nunito';text-align:center}
+.ans.sel{border-color:var(--blue);box-shadow:0 4px 0 var(--blue-d);color:var(--blue);background:#15303D}
+.ans small{display:block;font:700 13px/1 'Nunito';color:var(--sub);margin-top:6px}
+.fb{position:absolute;left:0;right:0;bottom:0;height:96px;background:#202F36;border-top:2px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 26px}
+.fb .t{flex:1;font:900 20px/1.2 'Nunito';color:var(--green)}
+.fb .t small{display:block;font:700 15px/1.3 'Nunito';color:var(--text);margin-top:4px}
+
+/* ---------- team visuals ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+.panel{background:#131F24;border:2px solid #1E2C33;border-radius:24px;padding:26px 28px}
+.panel.wide{grid-column:1/-1}
+.panel h3{font:900 23px/1.2 'Nunito'}
+.panel .lead{font:700 15px/1.45 'Nunito';color:var(--sub);margin:6px 0 18px}
+.panel .lead b{color:var(--text)}
+.note{font:700 14px/1.45 'Nunito';color:#C9D6DD;margin-top:14px}
+.note b{color:#fff}
+.mk{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.mk .nm{width:52px;font:900 24px/1 'Nunito';color:var(--c)}
+.mk .ns{width:96px;font:800 13px/1 'Nunito';color:var(--sub)}
+table.mx{border-collapse:separate;border-spacing:5px;margin-top:6px}
+.mx th{font:900 17px/1 'Nunito';color:var(--c);padding:6px 8px}
+.mx td{width:64px;height:48px;border-radius:11px;text-align:center;font:900 18px/1 'Nunito';background:#1A2A31}
+.mx td.s2{background:var(--green);color:var(--bg)} .mx td.s1{background:#2C4A57} .mx td.s0{background:#1A2A31;color:var(--dim)} .mx td.self{background:transparent;color:var(--dim)}
+.mx td small{display:block;font:800 10px/1 'Nunito';margin-top:3px;opacity:.85}
+.jobs{display:flex;align-items:stretch;gap:12px}
+.lane{flex:1;border-radius:18px;padding:14px;text-align:center;border:2px solid var(--line)}
+.lane h5{font:900 14px/1 'Nunito';letter-spacing:1px;text-transform:uppercase}
+.lane .tt{font:700 12px/1.3 'Nunito';color:var(--sub);margin:5px 0 12px}
+.lane .cs{display:flex;gap:8px;justify-content:center}
+.arrow{align-self:center;font:900 24px/1 'Nunito';color:var(--dim)}
+.cad{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cd{border:2px solid var(--line);border-radius:18px;padding:14px 12px 12px;text-align:center;cursor:pointer;background:#16232A}
+.cd:hover{border-color:var(--blue)}
+.cd .pr{display:flex;gap:6px;justify-content:center;align-items:center}
+.cd .pu{font:900 40px/1 'Nunito';margin:12px 0 4px}
+.cd .pn{font:900 16px/1.1 'Nunito'}
+.cd .tl{font:700 12px/1.3 'Nunito';color:var(--sub);margin-top:5px}
+.cd .play{font:800 11px/1 'Nunito';color:var(--blue);margin-top:10px;letter-spacing:.6px}
+.prog{display:grid;grid-template-columns:200px 1fr 1fr;gap:14px;align-items:center;padding:12px 0;border-bottom:2px solid #1A272D}
+.prog:last-child{border-bottom:0}
+.prog .rn{font:900 20px/1 'Nunito';letter-spacing:.5px}
+.prog .rn small{display:block;font:700 12px/1.2 'Nunito';color:var(--sub);margin-top:5px;letter-spacing:0}
+.prog .cs{display:flex;gap:8px;align-items:center}
+.prog .songs{font:700 14px/1.4 'Nunito';color:#C9D6DD}
+.prog .songs b{color:#fff}
+.tag{display:inline-block;font:800 11px/1 'Nunito';color:var(--sub);border:2px solid var(--line);border-radius:7px;padding:4px 6px;margin-left:6px;vertical-align:middle}
+.circ{display:flex;gap:26px;align-items:center}
+.circ svg{flex:none}
+.foot{font:700 13px/1.5 'Nunito';color:var(--dim);margin-top:48px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Chord exercises, taught the Duolingo way</h1>
+  <p>Mockups for the deck. Every chord exercise reuses a format Music already has, so the course gains grammar without new mechanics. The learner never sees words like "dominant" or "circle of fifths". The gold boxes say what's underneath, for the product team. Tap any ▶ to hear it.</p>
+  <div class="legend"><span><b>Green tag</b> · existing Music exercise it reuses</span><span><b>Gold box</b> · the theory underneath (for the team)</span><span><b>Chord colors</b> · a chord takes its root note's color, like notes in Music today</span></div>
+</header>
+
+<div class="part">Part 1 · What the learner sees</div>
+<div id="exercises"></div>
+
+<div class="part team">Part 2 · For the team: why these chords go together</div>
+<div class="grid" id="team"></div>
+
+<p class="foot">Illustrative mockups. No Duolingo characters are used; real lesson screens would add the usual character prompt. Songs are examples of the pattern; the in-app list depends on licensing.</p>
+</div>
+
+<script>
+/* ================= data ================= */
+const WH = [0,2,4,5,7,9,11], NAME = {0:'C',2:'D',4:'E',5:'F',7:'G',9:'A',11:'B'};
+const COL = {C:'#CE82FF',D:'#FF9600',E:'#89E219',F:'#FF6FB5',G:'#7C9CFF',A:'#2BD9C4',B:'#FFC800'};
+const DK  = {C:'#A568CC',D:'#CD7900',E:'#58A700',F:'#C2337F',G:'#4C6BD6',A:'#14A894',B:'#E0A800'};
+const CH = {   // root-position shapes, MIDI
+  C:{r:'C',n:[60,64,67]}, G:{r:'G',n:[67,71,74]}, Am:{r:'A',n:[69,72,76]}, F:{r:'F',n:[65,69,72]},
+  Dm:{r:'D',n:[62,65,69]}, Em:{r:'E',n:[64,67,71]}, D:{r:'D',n:[62,66,69]}, Bm:{r:'B',n:[59,62,66]} };
+const cc = c => COL[CH[c].r], cd = c => DK[CH[c].r];
+const notesOf = c => CH[c].n.map(m=>NAME[m%12]||'F♯').join(' · ');
+
+/* ================= building blocks ================= */
+const BOLT = `<svg width="13" height="19" viewBox="0 0 13 19"><path d="M8 0 0 11h5l-1.5 8L12 7.5H7z" fill="#FFC800"/></svg>`;
+const SPK = `<svg width="30" height="30" viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9z" fill="#fff"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+const topbar = p => `<div class="tb"><span class="x">✕</span><div class="pb"><i style="width:${p}%"></i></div><span class="en">${BOLT}∞</span></div>`;
+const spk = seq => `<button class="spk" data-play="${seq}" title="Play">${SPK}</button>`;
+
+// keyboard: o.from (MIDI, white), o.whites (count), o.lit {midi:color}, o.tg {midi:color}, o.sh [midi] (shared, white ring), o.h height
+function kbd(o={}){
+  const W=[]; for(let m=o.from||60; W.length<(o.whites||12); m++) if(WH.includes(m%12)) W.push(m);
+  const n=W.length, bw=100/n*0.56;
+  let h=`<div class="kbd" style="height:${o.h||104}px;${o.w?`width:${o.w}px`:''}">`;
+  W.forEach(m=>{ const nm=NAME[m%12], lit=o.lit&&o.lit[m], tg=o.tg&&o.tg[m], sh=o.sh&&o.sh.includes(m);
+    h+=`<div class="wk${lit?' lit':''}${tg?' tg':''}${sh?' sh':''}" style="--nc:${COL[nm]};${lit?`--c:${lit};`:''}${tg?`--t:${tg};`:''}"><span>${o.nolab?'':nm}</span></div>`; });
+  W.forEach((m,i)=>{ if([0,2,5,7,9].includes(m%12) && i<n-1) h+=`<div class="bk" style="left:calc(${(i+1)*100/n}% - ${bw/2}%);width:${bw}%"></div>`; });
+  return h+'</div>';
+}
+const litChord = c => Object.fromEntries(CH[c].n.map(m=>[m, cc(c)]));
+const pad = (c,on) => `<div class="pad${on?' on':''}" style="--c:${cc(c)}"><b>${c}</b><i>${notesOf(c)}</i></div>`;
+const deck = (on, lit) => `<div class="deck">${pad('C',on==='C')}${pad('G',on==='G')}${kbd({whites:10,h:96,lit})}${pad('Am',on==='Am')}${pad('F',on==='F')}</div>`;
+const card = (c, cls='', extra='') => `<div class="cc ${cls}" style="--c:${cc(c)};--d:${cd(c)}">${c}${extra}</div>`;
+const qcard = (cls='') => `<div class="cc qm ${cls}">?</div>`;
+const tile = (nm, cls='', extra='') => `<div class="nt ${cls}" style="--c:${COL[nm]};--d:${DK[nm]};position:relative">${nm}${extra}</div>`;
+const ctile = (c, cls='', extra='') => `<div class="nt ${cls}" style="--c:${cc(c)};--d:${cd(c)};width:84px;position:relative">${c}${extra}</div>`;
+const phone = (p, q, stage, bottom='') => `<div class="ph">${topbar(p)}<div class="q">${q}</div><div class="stage">${stage}</div>${bottom}</div>`;
+
+// staff with treble clef. notes: [{m, x, ghost}] ; E4 = bottom line
+const STEP = {60:-2,62:-1,64:0,65:1,67:2,69:3,71:4,72:5,74:6,76:7,77:8};
+function staff(w, h, notes, gap=19){
+  const bottom = h/2 + gap*2 + gap*0.4, top = bottom-4*gap;
+  let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`;
+  for(let i=0;i<5;i++) s+=`<line x1="4" x2="${w}" y1="${top+i*gap}" y2="${top+i*gap}" stroke="#37464F" stroke-width="2.5"/>`;
+  s+=`<line x1="4" x2="4" y1="${top}" y2="${bottom}" stroke="#37464F" stroke-width="2.5"/>`;
+  s+=`<text x="10" y="${bottom-0.2*gap}" font-family="Noto Music" font-size="${gap*4.3}" fill="#F1F7FB">\u{1D11E}</text>`;
+  notes.forEach(o=>{ const st=STEP[o.m], y=bottom-st*gap/2, nm=NAME[o.m%12], rx=gap*0.68, ry=gap*0.5;
+    if(st<=-2) s+=`<line x1="${o.x-rx-7}" x2="${o.x+rx+7}" y1="${bottom+gap}" y2="${bottom+gap}" stroke="#8EA0AA" stroke-width="2.5"/>`;
+    if(st>=10) s+=`<line x1="${o.x-rx-7}" x2="${o.x+rx+7}" y1="${top-gap}" y2="${top-gap}" stroke="#8EA0AA" stroke-width="2.5"/>`;
+    s+= o.ghost
+      ? `<ellipse cx="${o.x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-20 ${o.x} ${y})" fill="none" stroke="${COL[nm]}" stroke-width="2.5" stroke-dasharray="5 4"/>`
+      : `<ellipse cx="${o.x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-20 ${o.x} ${y})" fill="${COL[nm]}"/>`;
+    if(o.label) s+=`<text x="${o.x+rx+10}" y="${y+5}" font-family="Nunito" font-weight="900" font-size="14" fill="${COL[nm]}">${nm}</text>`;
+  });
+  return s+'</svg>';
+}
+
+/* ================= Part 1: exercises ================= */
+const EX = [
+ { id:'ex-build', num:'1 · Learn the chord', title:'Build the chord',
+   reuse:'Drag the notes to the keys',
+   phone: phone(18, `Drag the notes to build <span style="color:${COL.C}">C</span>`,
+     `<div class="col"><div style="display:flex;gap:14px">${tile('C','used')}${tile('E','lift')}${tile('G')}</div></div>
+      <div class="chip" style="position:absolute;right:0;top:4px">Tip: <b>play one, skip one</b>, play one, skip one, play one</div>`,
+     kbd({lit:{60:COL.C}, tg:{64:COL.E}})),
+   learn:`A chord is <b>3 notes played together</b>. Every basic chord has the same shape on the keys: play one, skip one, play one, skip one, play one. Learn the shape once and it builds C, Dm, Em, F, G and Am.`,
+   team:`Triads are stacked thirds: root, 3rd, 5th. The same white-key shape gives all six chords of C major. Major vs minor is only the middle note (4 vs 3 semitones above the root), taught later by ear as "bright" vs "sad".` },
+
+ { id:'ex-follow', num:'1 · Learn the chord', title:'Play the chords',
+   reuse:'Play the following notes',
+   phone: phone(24, `Play the chords`,
+     `<div style="display:flex;gap:12px;align-items:center">${card('C','fill','<span class="ok">✓</span>')}${card('G','fill')}${card('C')}${card('G')}</div>
+      <div class="chip" style="margin-left:14px"><b>New chord: G.</b> Same shape, moved up. It shares one key with C</div>`,
+     deck('G', litChord('G'))),
+   learn:`Each new chord is learned by switching to it from a chord the learner already knows: <b>C, then C to G, then F, then Am</b>. Every switch is a tiny song.`,
+   team:`C and G are neighbours on the circle and share the note G, so the first switch is easy to hear and to find. The order C → G → F → Am adds one chord at a time and ends on the four that play Perfect.` },
+
+ { id:'ex-identify', num:'1 · Learn the chord', title:'Which chord is this?',
+   reuse:'Name the note (multiple choice)',
+   phone: phone(20, `Which chord is this?`,
+     `${spk('G')}${staff(300, 190, [{m:67,x:170},{m:71,x:170},{m:74,x:170}], 22)}
+      <div class="chip" style="margin-left:6px"><b>3 notes on 3 lines:</b> one chord. The lowest note, G, names it</div>`,
+     `<div style="display:flex;gap:16px;justify-content:center;flex:none">${card('C','sm')}${card('G','fill sm','<span class="ok">✓</span>')}${card('Am','sm')}${card('F','sm')}</div>`),
+   learn:`Hear it, see it on the staff, name it. Learners spot a chord by its <b>shape and its lowest note</b>, the same way they already read single notes in Music.`,
+   team:`Root-position triads only at first, so the bottom note is always the name. Inversions come much later. Distractors are the other chords of the unit.` },
+
+ { id:'ex-buildG', num:'1 · Learn the chord', title:'Choose the keys',
+   reuse:'Drag the notes to the keys',
+   phone: phone(36, `Tap the 3 keys that make <span style="color:${COL.G}">G</span>`,
+     `<div class="col"><div style="display:flex;gap:14px">${tile('G','used')}${tile('B','used')}${tile('D','lift')}</div></div>
+      <div class="chip" style="position:absolute;right:0;top:4px">Same shape as C, moved up: <b>play one, skip one, play one</b></div>`,
+     kbd({lit:{67:COL.G,71:COL.B}, tg:{74:COL.D}})),
+   learn:`The learner builds G with the same shape they used for C. <b>One shape, every chord:</b> moving it along the white keys gives the whole family.`,
+   team:`G-B-D. Shares one note (G) with C, so the move from C is easy to see and hear. The keys light in the chord's color only once it's learned.` },
+
+ { id:'ex-staff', num:'1 · Learn the chord', title:'Spot the snowman',
+   reuse:'Drag to the note',
+   phone: phone(30, `Stack the <span style="color:${COL.C}">C</span> chord on the staff`,
+     `${staff(480, 198, [{m:67,x:260},{m:64,x:260},{m:60,x:260,ghost:true}], 23)}
+      <div class="col" style="gap:14px">
+        <div class="chip"><b>Snowman rule:</b> a chord sits all on lines, or all in spaces</div>
+        ${staff(210, 150, [{m:60,x:96},{m:64,x:96},{m:67,x:96},{m:65,x:162},{m:69,x:162},{m:72,x:162}], 15)}
+      </div>`,
+     `<div style="display:flex;gap:14px;justify-content:center;flex:none">${tile('C','lift')}${tile('E','used')}${tile('G','used')}</div>`),
+   learn:`On the staff, a chord looks like a <b>snowman</b>: three notes stacked line-line-line or space-space-space. Learners start spotting chords in sheet music without counting notes.`,
+   team:`Stacked thirds land on every other staff position, so every root-position triad is all lines or all spaces. C (C-E-G) is lines, F (F-A-C) is spaces. This builds on the note-reading units Music already has.` },
+
+ { id:'ex-missing', num:'2 · Hear how chords connect', title:'Which chord is missing?',
+   reuse:'Play all of these notes (the ? card)',
+   phone: phone(46, `Listen. Which chord is missing?`,
+     `${spk('C G Am F')}<div style="display:flex;gap:12px;align-items:center;margin-left:10px">${card('C','fill')}${card('G','fill')}${card('Am','fill','<span class="ok">✓</span>')}${card('F','fill')}</div>
+      <div class="chip" style="margin-left:8px">Nice! <b>Am</b> shares 2 notes with C, so it slots right in</div>`,
+     deck('Am', litChord('Am'))),
+   learn:`Hear a progression with one chord missing, then play it on the pads. The answer is heard, not memorised: learners pick up <b>which chords follow which</b>, and see the chord's keys light up as they answer.`,
+   team:`Am is C's relative minor: it shares 2 of 3 notes with C, so it can stand in for it. Distractors are near misses from the same key (G, F), which trains the ear on what each chord does, not just its pitch.` },
+
+ { id:'ex-cadence', num:'2 · Hear how chords connect', title:'Does this line sound finished?',
+   reuse:'Listening exercise (pick the answer)',
+   phone: phone(58, `Does this line sound finished?`,
+     `${spk('C F G C')}<div style="display:flex;gap:10px;align-items:flex-start;margin-left:10px">
+        ${[['C','HOME'],['F','AWAY'],['G','PULL HOME'],['C','HOME']].map(([c,j],i)=>`<div>${card(c, i===3?'fill':'')}<div class="job">${j}</div></div>`).join('<div class="dash" style="margin-top:28px">–</div>')}
+      </div>`,
+     `<div style="display:flex;gap:14px;flex:none"><div class="ans sel">Sounds finished<small>like a full stop</small></div><div class="ans">Sounds like a question<small>left hanging</small></div></div>`),
+   learn:`Lines of music end like sentences: some close, some ask. Every chord has a job: <b>home, away, pull home</b>. Learners hear the difference long before they'd ever see the word "cadence".`,
+   team:`Tonic (home: C, Am), predominant (away: F, Dm), dominant (pull: G). G → C is an authentic cadence (full stop), F → C is plagal ("amen"), ending on G is a half cadence (question), G → Am is deceptive (plot twist). See the punctuation panel below.` },
+
+ { id:'ex-bank', num:'3 · Build progressions', title:'Build the progression you hear',
+   reuse:'Sentence building with word tiles',
+   phone: phone(70, `Build the progression you hear`,
+     `<div class="col" style="gap:20px">
+        <div style="display:flex;gap:16px;align-items:center">${spk('C Am F G')}<div class="slots">${card('C','fill sm')}${card('Am','fill sm')}${card('F','fill sm')}<div class="cc sm qm" style="border-color:#52656D"> </div></div></div>
+        <div class="bank">${ctile('C','used')}${ctile('Am','used')}${ctile('F','used')}${ctile('G','lift')}${ctile('Dm')}${ctile('Em')}</div>
+      </div>`,
+     `<div style="display:flex;justify-content:space-between;align-items:center;flex:none"><div class="chip" style="max-width:none">You're building <b>Perfect</b></div><button class="btn">CHECK</button></div>`),
+   learn:`Like building a sentence from word tiles. Chords are the words, the progression is the sentence. <b>The same 4 chords in a new order make a new song.</b>`,
+   team:`Progression patterns are the set phrases of the grammar: C–Am–F–G (Perfect, Stand By Me), C–G–Am–F (Let It Be), Am–F–C–G (Zombie). Distractor tiles (Dm, Em) are real chords from the same key, so wrong answers still sound musical.` },
+
+ { id:'ex-key', num:'4 · Take it to a new key', title:'Same pattern, new key',
+   reuse:'Translate exercise',
+   phone: phone(84, `You know this pattern. Finish it in <span style="color:${COL.G}">G</span>`,
+     `<div class="col" style="gap:16px;align-items:flex-start">
+        <div style="display:flex;gap:10px;align-items:center"><span class="lbl">IN C</span>${['C','G','Am','F'].map(c=>card(c,'sm dim')).join('')}</div>
+        <div style="display:flex;gap:10px;align-items:center"><span class="lbl">IN G</span>${card('G','fill sm')}${card('D','fill sm','<span class="new">NEW</span>')}${qcard('sm')}${card('C','fill sm')}</div>
+      </div>
+      <div class="chip" style="position:absolute;right:0;top:0">Each chord moves the same distance. <b>Am</b> in C becomes ? in G</div>`,
+     `<div class="bank" style="justify-content:center;flex:none">${ctile('Em','lift','<span class="new">NEW</span>')}${ctile('Am')}${ctile('Bm')}${ctile('F')}</div>`),
+   learn:`A song works in any key: the pattern stays, the chords change. Moving to a neighbouring key adds <b>just 2 new chords</b>, and the rest are chords they already know.`,
+   team:`The pattern is the grammar: it's the same sentence in C (C G Am F) or in G (G D Em C). C → G is one step on the circle of fifths, so 4 of 6 chords carry over (C, G, Am, Em). The path walks the circle, so review is built in.` },
+];
+document.getElementById('exercises').innerHTML = EX.map(e=>`
+  <section class="card" id="${e.id}">
+    <div class="num">${e.num}</div><h2>${e.title}</h2>
+    <div class="row">${e.phone}
+      <aside><div class="reuse">Reuses: ${e.reuse}</div>
+        <h4>What the learner gets</h4><p>${e.learn}</p>
+        <div class="tm"><h4>Theory underneath</h4><p>${e.team}</p></div></aside>
+    </div>
+  </section>`).join('');
+
+/* ================= Part 2: team visuals ================= */
+// circle of fifths with the C major slice and the G major slice
+function circle(){
+  const MAJ=['C','G','D','A','E','B','F♯','D♭','A♭','E♭','B♭','F'], MIN=['Am','Em','Bm','F♯m','C♯m','G♯m','E♭m','B♭m','Fm','Cm','Gm','Dm'];
+  const cx=210, cy=210, R=[78,140,204], seg=Math.PI*2/12;
+  const inC = {11:1,0:1,1:1}, inG = {0:1,1:1,2:1};
+  const MONO = location.search.includes('mono');   // single-accent version for the deck
+  const colorOf = (lab) => MONO ? '#F1F7FB' : (COL[lab[0]] || '#52656D');
+  const fillOf = (lab) => MONO ? '#93D333' : colorOf(lab);
+  const arc=(r0,r1,a0,a1)=>{ const p=(r,a)=>`${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}`;
+    return `M${p(r1,a0)} A${r1},${r1} 0 0 1 ${p(r1,a1)} L${p(r0,a1)} A${r0},${r0} 0 0 0 ${p(r0,a0)} Z`; };
+  const PADV = MONO ? 46 : 0;
+  let s=`<svg width="${420+PADV*2}" height="${420+PADV*2}" viewBox="${-PADV} ${-PADV} ${420+PADV*2} ${420+PADV*2}">`;
+  if(MONO){   // G → C → F: stepping counter-clockwise is the strongest pull
+    s+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#93D333"/></marker></defs>`;
+    const r=224, A=k=>-Math.PI/2+k*seg, pt=a=>`${(cx+r*Math.cos(a)).toFixed(1)},${(cy+r*Math.sin(a)).toFixed(1)}`;
+    [[1,0],[0,-1]].forEach(([f,t])=>{ s+=`<path d="M${pt(A(f)-0.07)} A${r},${r} 0 0 0 ${pt(A(t)+0.09)}" fill="none" stroke="#93D333" stroke-width="5" stroke-linecap="round" marker-end="url(#ah)"/>`; });
+  }
+  [[MAJ,R[1],R[2],24],[MIN,R[0],R[1],17]].forEach(([labs,r0,r1,fs])=>{
+    labs.forEach((lab,i)=>{ const a0=-Math.PI/2-seg/2+i*seg, a1=a0+seg, am=(a0+a1)/2, rm=(r0+r1)/2;
+      const C=inC[i], G=inG[i], shared=C&&G;
+      const fill = C ? fillOf(lab) : '#16232A';
+      s+=`<path d="${arc(r0,r1,a0,a1)}" fill="${fill}" fill-opacity="${C?0.9:1}" stroke="#0B1316" stroke-width="3"/>`;
+      if(G && !C) s+=`<path d="${arc(r0+4,r1-4,a0+0.03,a1-0.03)}" fill="none" stroke="${colorOf(lab)}" stroke-width="3" stroke-dasharray="7 5"/>`;
+      if(shared) s+=`<path d="${arc(r0+3.5,r1-3.5,a0+0.03,a1-0.03)}" fill="none" stroke="#fff" stroke-width="6"/>`;
+      s+=`<text x="${cx+rm*Math.cos(am)}" y="${cy+rm*Math.sin(am)+fs*0.36}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="${fs}" fill="${C?'#131F24':(G?colorOf(lab):'#52656D')}">${lab}</text>`;
+    });
+  });
+  s+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="15" fill="#F1F7FB">major outside</text>`;
+  s+=`<text x="${cx}" y="${cy+16}" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#8EA0AA">minor inside</text>`;
+  return s+'</svg>';
+}
+const shapeKeys = c => kbd({whites:10, h:62, w:330, lit:litChord(c), nolab:true});
+const SHARE = {C:{G:'G',Am:'C E',F:'C'}, G:{C:'G',Am:'',F:''}, Am:{C:'C E',G:'',F:'A C'}, F:{C:'C',G:'',Am:'A C'}};
+const P4 = ['C','G','Am','F'];
+const mx = `<table class="mx"><tr><th></th>${P4.map(c=>`<th style="--c:${cc(c)}">${c}</th>`).join('')}</tr>
+  ${P4.map(r=>`<tr><th style="--c:${cc(r)}">${r}</th>${P4.map(c=>{ if(r===c) return '<td class="self">–</td>';
+     const sh=SHARE[r][c], k=sh?sh.split(' ').length:0; return `<td class="s${k}">${k}${sh?`<small>${sh}</small>`:''}</td>`; }).join('')}</tr>`).join('')}</table>`;
+
+const CAD = [
+  ['G','C','.','Full stop','Pull home, then home. The strongest ending','C F G C'],
+  ['F','C','amen','Soft close','Away, then home. The "amen" at the end of hymns','C Am F C'],
+  ['F','G','?','Question','Stops on the pull. Asks for an answer','C Am F G'],
+  ['G','Am','!?','Plot twist','Expects home, lands on its minor stand-in','C F G Am'],
+];
+const PROGS = [
+  ['C – G – Am – F','the "four chords" pop order',['C','G','Am','F'],'<b>Let It Be</b> (The Beatles), and countless pop songs'],
+  ['C – Am – F – G','the "50s" order',['C','Am','F','G'],'<b>Perfect</b> (Ed Sheeran), <b>Stand By Me</b> (Ben E. King)'],
+  ['Am – F – C – G','the same 4, starting sad',['Am','F','C','G'],'<b>Zombie</b> (The Cranberries)'],
+];
+document.getElementById('team').innerHTML = `
+  <section class="panel" id="t-circle">
+    <h3>A key is a slice of the circle</h3>
+    <p class="lead">The six everyday chords of a key sit side by side on the circle of fifths. <b>One step to the next key keeps 4 of the 6.</b></p>
+    <div class="circ">${circle()}
+      <div style="display:flex;flex-direction:column;gap:12px;font:700 14px/1.4 'Nunito';color:#C9D6DD">
+        <div><b style="color:#fff">Filled:</b> C major<br>F, C, G · Dm, Am, Em</div>
+        <div><b style="color:#fff">Dashed:</b> new in G major<br>D, Bm</div>
+        <div><b style="color:#fff">White ring:</b> in both keys<br>C, G, Am, Em</div>
+        <div style="color:var(--gold);font-weight:900">Each new unit: 2 new chords, 4 you know</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="t-shared">
+    <h3>Chords that share notes can swap</h3>
+    <p class="lead">Count the keys two chords have in common. <b>2 shared = a smooth swap. 0 shared = the biggest change.</b></p>
+    ${P4.map(c=>`<div class="mk" style="--c:${cc(c)}"><span class="nm">${c}</span><span class="ns">${notesOf(c)}</span>${shapeKeys(c)}</div>`).join('')}
+    <div style="display:flex;gap:20px;align-items:center;margin-top:6px">${mx}
+      <p class="note" style="margin:0">C and Am share C and E, so Am can replace C (sadder, still fits). F and Am share A and C. G shares nothing with F or Am, which is why G sounds like a real move.<br><br><b>In the app:</b> the shared keys light up when a learner swaps chords.</p></div>
+  </section>
+
+  <section class="panel wide" id="t-jobs">
+    <h3>Every chord has a job</h3>
+    <p class="lead">Like words in a sentence, chords play roles. <b>Most songs move home → away → pull home → home.</b></p>
+    <div class="jobs">
+      <div class="lane" style="border-color:${COL.C}"><h5 style="color:${COL.C}">Home</h5><div class="tt">tonic · stable, where songs start and end</div><div class="cs">${card('C','fill sm')}${card('Am','fill sm')}</div></div>
+      <div class="arrow">→</div>
+      <div class="lane" style="border-color:${COL.F}"><h5 style="color:${COL.F}">Away</h5><div class="tt">predominant · leaves home, sets up the pull</div><div class="cs">${card('F','fill sm')}${card('Dm','fill sm')}</div></div>
+      <div class="arrow">→</div>
+      <div class="lane" style="border-color:${COL.G}"><h5 style="color:${COL.G}">Pull home</h5><div class="tt">dominant · tension that wants to resolve</div><div class="cs">${card('G','fill sm')}${card('Em','fill sm dim')}</div></div>
+      <div class="arrow">→</div>
+      <div class="lane" style="border-color:${COL.C}"><h5 style="color:${COL.C}">Home</h5><div class="tt">resolution</div><div class="cs">${card('C','fill sm')}</div></div>
+    </div>
+    <p class="note"><b>Why G pulls to C:</b> G (G-B-D) contains B, one key below C. B wants to step up to C, and G's root falls a fifth to C. That double pull is why G → C sounds finished. Em is a weak "pull" (it shares B and G with G) and also works as a stand-in for home.</p>
+  </section>
+
+  <section class="panel wide" id="t-cadence">
+    <h3>Endings are punctuation</h3>
+    <p class="lead">The last two chords of a line decide whether it closes or asks. <b>Learners hear this before they learn any terms.</b> Tap a card to hear it.</p>
+    <div class="cad">${CAD.map(([a,b,pu,nm,tl,seq])=>`<div class="cd" data-play="${seq}">
+      <div class="pr">${card(a,'fill sm')}<span class="dash">→</span>${card(b,'fill sm')}</div>
+      <div class="pu" style="color:${cc(b)}">${pu}</div><div class="pn">${nm}</div><div class="tl">${tl}</div><div class="play">▶ PLAY</div></div>`).join('')}</div>
+    <p class="note">Terms for the team: authentic cadence (G → C), plagal cadence (F → C), half cadence (ends on G), deceptive cadence (G → Am). In Perfect, every line ends on G, a question the next C answers.</p>
+  </section>
+
+  <section class="panel wide" id="t-patterns">
+    <h3>Same 4 chords, new order, new song</h3>
+    <p class="lead">The order is what makes the song. <b>Learn 4 chords and 3 patterns, and hundreds of songs open up.</b> Songs shown in C.</p>
+    ${PROGS.map(([rn,sub,cs,songs])=>`<div class="prog"><div class="rn">${rn}<small>${sub}</small></div>
+      <div class="cs">${cs.map(c=>card(c,'fill sm')).join('<span class="dash">–</span>')}<button class="spk" style="width:46px;height:46px;border-radius:13px;margin-left:10px" data-play="${cs.join(' ')} ${cs.join(' ')}">${SPK}</button></div>
+      <div class="songs">${songs}<span class="tag">verify</span></div></div>`).join('')}
+  </section>`;
+
+/* ================= audio (tap ▶ to hear) ================= */
+let ac;
+const mtof = m => 440*Math.pow(2,(m-69)/12);
+function tone(m, t, dur, vol, type){
+  const o=ac.createOscillator(), f=ac.createBiquadFilter(), g=ac.createGain();
+  o.type=type; o.frequency.value=mtof(m); f.type='lowpass'; f.frequency.setValueAtTime(3000,t); f.frequency.exponentialRampToValueAtTime(800,t+0.6);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.01); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f); f.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function playSeq(seq){
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume();
+  const step=0.78; let t=ac.currentTime+0.05;
+  seq.split(' ').filter(Boolean).forEach((c,i,arr)=>{ const n=CH[c].n, last=i===arr.length-1, d=last?1.8:step*1.1;
+    tone(n[0]-12, t, d, 0.18, 'triangle');
+    n.forEach((m,j)=>tone(m, t+j*0.018, d, 0.07, 'sawtooth'));
+    t+=step; });
+}
+document.addEventListener('click', e=>{ const el=e.target.closest('[data-play]'); if(el) playSeq(el.dataset.play); });
+</script>
+</body>
+</html>

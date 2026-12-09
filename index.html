@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#131F24">
+<title>Chord Jam · prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Music&text=%F0%9D%84%9E&display=block" rel="stylesheet">
+<style>
+:root{
+  /* Music dark theme */
+  --bg:#131F24; --card:#202F36; --line:#37464F; --key:#52656D; --key-hi:#61767F; --key-lip:#37464F;
+  --black:#202F36; --black-lip:#16232A; --text:#F1F7FB; --sub:#8EA0AA; --dim:#52656D;
+  --green:#93D333; --green-d:#79B933; --blue:#1CB0F6; --blue-d:#1899D6;
+  --gold:#FFC800; --gold-d:#E0A800; --red:#FF4B4B;
+  /* note colors (match the course's note palette) */
+  --nC:#CE82FF; --nC-d:#A568CC;
+  --nD:#FF9600; --nD-d:#CD7900;
+  --nE:#89E219; --nE-d:#58A700;
+  --nF:#FF6FB5; --nF-d:#C2337F;
+  --nG:#7C9CFF; --nG-d:#4C6BD6;
+  --nA:#2BD9C4; --nA-d:#14A894;
+  --nB:#FFC800; --nB-d:#E0A800;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;background:#0B1316;color:var(--text);
+  display:flex;align-items:center;justify-content:center;height:100vh;overflow:hidden;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.phone{position:relative;flex:none;width:390px;height:844px;background:var(--bg);border-radius:46px;overflow:hidden;
+  box-shadow:0 0 0 11px #2a2a2c,0 30px 70px rgba(0,0,0,.5);transition:width .5s ease,height .5s ease,transform .5s ease}
+.phone.land{width:844px;height:390px}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:50px 16px 22px}
+.screen.active{display:flex}
+/* real phone: fill the screen, no frame */
+body.device{background:var(--bg);display:block;height:auto}
+body.device .phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;transform:none !important}
+body.device .screen{padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px)}
+body.device .screen:not(#s-play){overflow-y:auto}
+
+/* ---------- shared ---------- */
+.btn{display:block;width:100%;border:none;border-radius:16px;padding:16px 12px;font:900 16px/1 'Nunito',sans-serif;
+  letter-spacing:.8px;text-transform:uppercase;color:var(--bg);background:var(--green);box-shadow:0 5px 0 var(--green-d);cursor:pointer}
+.btn:active{transform:translateY(5px);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--blue);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.ghost:active{box-shadow:none;transform:translateY(4px)}
+.icon-btn{width:32px;height:32px;border:none;background:none;font:800 26px/1 'Nunito';color:var(--key);cursor:pointer;flex:none}
+.kb{display:block}
+.badge{display:inline-block;background:var(--gold);color:var(--bg);font:900 11px/1 'Nunito';letter-spacing:.8px;padding:5px 8px;border-radius:8px;vertical-align:middle}
+.toast{position:absolute;left:50%;top:104px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;z-index:20;
+  background:var(--text);color:var(--bg);font:900 15px/1.2 'Nunito';padding:12px 18px;border-radius:14px;white-space:nowrap;
+  transition:opacity .2s,transform .2s;box-shadow:0 4px 0 #b9c4ca}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.phone.land .toast, body.device .toast.play{top:54px}
+
+/* ---------- start ---------- */
+.start-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.eyebrow{font:800 13px/1 'Nunito';letter-spacing:1.2px;color:var(--sub);text-transform:uppercase}
+h1{font:900 34px/1.05 'Nunito';margin:6px 0 4px}
+.sub{font:700 16px/1.35 'Nunito';color:var(--sub)}
+.song-card{margin:18px 0 14px;border:2px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center}
+.song-art{width:58px;height:58px;border-radius:14px;flex:none;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.song-art i{display:block}
+.song-title{font:900 18px/1.1 'Nunito'}
+.song-meta{font:700 13px/1.3 'Nunito';color:var(--sub);margin-top:3px}
+.song-lyric{font:800 13px/1.3 'Nunito';color:var(--text);margin-top:6px;font-style:italic;opacity:.85}
+.section-label{font:900 15px/1 'Nunito';margin:6px 0 10px}
+.chord-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chord-chip{border:2px solid var(--line);border-radius:14px;padding:8px 4px 10px;text-align:center;background:var(--card)}
+.chord-chip b{display:block;font:900 22px/1 'Nunito';margin-bottom:6px}
+.chord-chip .kb{margin:0 auto}
+.how{margin:16px 0;background:var(--card);border-radius:16px;padding:14px;font:700 15px/1.4 'Nunito';color:var(--sub)}
+.how b{color:var(--text)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:14px;cursor:pointer}
+.toggle .t1{font:900 15px/1.2 'Nunito'}
+.toggle .t2{font:700 13px/1.3 'Nunito';color:var(--sub)}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{display:none}
+.switch span{position:absolute;inset:0;background:var(--line);border-radius:30px;transition:.15s}
+.switch span:after{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:var(--text);border-radius:50%;transition:.15s}
+.switch input:checked+span{background:var(--blue)}
+.switch input:checked+span:after{left:25px}
+.spacer{flex:1}
+.foot{font:700 12px/1.4 'Nunito';color:var(--sub);text-align:center;margin-top:10px}
+
+/* ---------- rotate overlay (real phone held upright) ---------- */
+.rot-icon{width:120px;height:120px;margin-bottom:14px;display:flex;align-items:center;justify-content:center}
+.rot-icon svg{animation:turn 1.8s ease-in-out infinite}
+@keyframes turn{0%,15%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+.rot-title{font:900 24px/1.15 'Nunito'}
+.rot-sub{font:700 15px/1.4 'Nunito';color:var(--sub);max-width:290px}
+.overlay{position:absolute;inset:0;z-index:40;background:rgba(19,31,36,.97);display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:24px}
+.overlay.show{display:flex}
+
+/* ---------- play (landscape, same layout as other Music lessons: staff on top, input along the bottom) ---------- */
+#s-play{padding:12px 22px 14px;gap:6px}
+body.device #s-play{padding:8px max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.topbar{display:flex;align-items:center;gap:10px;height:32px;flex:none}
+.progress{flex:1;height:14px;background:var(--line);border-radius:10px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--nC);border-radius:10px;position:relative;transition:width .2s}
+.progress i:after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:4px;background:rgba(255,255,255,.3)}
+.tempo{flex:none;font:900 13px/1 'Nunito';color:var(--sub);border:2px solid var(--line);border-radius:11px;padding:6px 8px;transition:.2s}
+.tempo.ai{color:var(--bg);background:var(--blue);border-color:var(--blue)}
+.combo{flex:none;font:900 12px/1 'Nunito';color:var(--nD);letter-spacing:.5px;opacity:0;transition:opacity .2s;white-space:nowrap}
+.combo b{font-size:18px}
+.combo.on{opacity:1}
+
+/* staff with treble clef */
+.lane-wrap{position:relative;flex:1;min-height:90px}
+#lane{position:absolute;inset:0;width:100%;height:100%;display:block}
+.feedback{position:absolute;left:0;right:0;top:-4px;text-align:center;font:900 18px/1 'Nunito';opacity:0;pointer-events:none;z-index:3}
+.feedback.pop{animation:pop .7s ease-out forwards}
+.feedback.perfect{color:var(--green)} .feedback.good{color:var(--blue)} .feedback.miss{color:var(--sub)} .feedback.wrong{color:var(--red)}
+@keyframes pop{0%{opacity:0;transform:scale(.7)}15%{opacity:1;transform:scale(1.12)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.count{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 54px/1 'Nunito';color:var(--text);pointer-events:none;text-shadow:0 4px 0 var(--bg)}
+/* "Play C to start", like "Play E to start" in song lessons */
+.prompt{position:absolute;left:58%;top:50%;transform:translate(-50%,-50%);display:none;z-index:4;pointer-events:none;
+  background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px 18px;font:900 20px/1 'Nunito';white-space:nowrap}
+.prompt.show{display:block}
+.prompt b{color:var(--nC)}
+
+/* lyrics under the staff: chords over words, like a chord sheet */
+.lyrics{flex:none;height:56px;text-align:center}
+.lline{white-space:nowrap;overflow:hidden}
+.lline.cur{font:900 22px/1 'Nunito';padding-top:20px;height:44px}
+.lline.next{font:800 14px/1 'Nunito';color:var(--dim);margin-top:2px}
+.syw{position:relative;display:inline-block}
+.sy{background:linear-gradient(90deg,var(--text) var(--p,0%),var(--dim) var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ch{position:absolute;left:0;top:-20px;font:900 16px/1 'Nunito';color:var(--cc);transition:transform .12s,opacity .2s;transform-origin:left bottom}
+.ch.up{transform:scale(1.2)}
+.ch.bad{opacity:.35}
+
+/* chord pads along the bottom, where you play in every Music lesson */
+.pads{flex:none;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;height:min(70px,18vh);margin-bottom:6px}
+.pad{position:relative;border:none;border-radius:16px;background:var(--key);cursor:pointer;touch-action:none;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:12px;font-family:'Nunito';box-shadow:0 6px 0 var(--key-lip);transition:background .08s}
+.pad .pn{font:900 30px/1 'Nunito';color:var(--cc)}
+.pad .pk{font:800 11px/1 'Nunito';color:var(--text);opacity:.7;letter-spacing:.3px;white-space:nowrap}
+.pad.target{box-shadow:0 6px 0 var(--key-lip), inset 0 0 0 3px var(--cc)}
+.pad.wait{animation:breathe 1.2s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 6px 0 var(--key-lip), inset 0 0 0 4px var(--cc), 0 0 22px var(--cc)}}
+.pad.down{transform:translateY(6px);box-shadow:none;animation:none}
+.pad.flash{background:var(--cc)}
+.pad.flash .pn,.pad.flash .pk{color:var(--bg);opacity:1}
+.pad .key{position:absolute;top:8px;right:10px;font:900 11px/1 'Nunito';color:var(--sub);opacity:.7}
+@media (pointer:coarse){.pad .key{display:none}}
+/* piano across the top: shows which notes each chord pad plays (C4 to C6) */
+.piano{position:relative;display:flex;gap:3px;min-width:0;flex:none;height:min(58px,15vh)}
+.wkey{position:relative;flex:1;min-width:0;background:var(--key);border-radius:0 0 8px 8px;box-shadow:0 4px 0 var(--key-lip);transition:background .08s}
+.wkey .lab{position:absolute;left:0;right:0;bottom:6px;text-align:center;font:900 13px/1 'Nunito';color:var(--nc)}
+.wkey.lit{background:var(--c)}
+.wkey.lit .lab{color:var(--bg)}
+.wkey.target{box-shadow:0 4px 0 var(--key-lip), inset 0 0 0 3px var(--t)}
+.bkey{position:absolute;top:0;height:54%;background:var(--black);border-radius:0 0 7px 7px;box-shadow:0 4px 0 var(--black-lip);z-index:2;pointer-events:none}
+
+/* ---------- results ---------- */
+.res-head{text-align:center;margin-top:6px}
+.res-icon{width:76px;height:76px;border-radius:50%;background:var(--gold);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;
+  font:900 38px/1 'Nunito';color:var(--bg);box-shadow:0 5px 0 var(--gold-d)}
+.res-head h2{font:900 28px/1.1 'Nunito'}
+.res-head p{font:700 15px/1.35 'Nunito';color:var(--sub);margin-top:6px}
+.res-head p b{color:var(--text)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.tile{border:2px solid;border-radius:16px;overflow:hidden;text-align:center}
+.tile .tl{font:900 11px/1 'Nunito';letter-spacing:.8px;color:var(--bg);padding:7px 2px}
+.tile .tv{font:900 22px/1 'Nunito';padding:12px 2px;background:var(--bg)}
+.songs{border:2px solid var(--line);border-radius:18px;padding:4px 12px;margin-bottom:12px;overflow:auto;flex:1;min-height:0;scrollbar-width:none}
+.songs::-webkit-scrollbar{display:none}
+.song{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid var(--card)}
+.song .st{font:900 15px/1.15 'Nunito'}
+.song .sa{font:700 12px/1.2 'Nunito';color:var(--sub)}
+.song .play{margin-left:auto;width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--bg);font:900 13px/34px 'Nunito';text-align:center;box-shadow:0 3px 0 var(--green-d);flex:none}
+.ord{margin-left:auto;display:flex;gap:4px;flex:none}
+.ord i{font:900 12px/1 'Nunito';font-style:normal;width:36px;padding:7px 0;text-align:center;border-radius:9px;background:var(--card);color:var(--cc);border:2px solid var(--line)}
+.sa .same{color:var(--gold);font-weight:900}
+/* placeholder lyric bars (licensed lyrics go here) */
+.lyrics.ph{--text:#8EA0AA;--dim:#37464F}
+.lyrics.ph .sy{-webkit-background-clip:border-box;background-clip:border-box;color:transparent;border-radius:8px;display:inline-block;height:.55em;vertical-align:middle;margin:0 2px}
+.lyrics.ph .lline.next .sy{height:.6em;background:var(--dim)}
+.songs-note{font:700 12px/1.3 'Nunito';color:var(--sub);padding:10px 0 8px}
+.res-btns{display:grid;gap:12px}
+
+/* ---------- sheet ---------- */
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;z-index:30;align-items:flex-end}
+.sheet-bg.show{display:flex}
+.sheet{background:var(--bg);border-top:2px solid var(--line);width:100%;border-radius:24px 24px 0 0;padding:22px 16px 28px}
+.sheet h3{font:900 21px/1.2 'Nunito';margin-bottom:6px}
+.sheet p{font:700 14px/1.35 'Nunito';color:var(--sub);margin-bottom:14px}
+.sheet input{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px;font:700 16px 'Nunito';margin-bottom:14px;background:var(--card);color:var(--text);outline:none}
+.sheet input:focus{border-color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+
+  <!-- START (portrait) -->
+  <section class="screen active" id="s-start">
+    <div class="start-top">
+      <span class="eyebrow">Music · Section 2</span>
+      <span class="badge">NEW</span>
+    </div>
+    <h1>Chord Jam</h1>
+    <p class="sub">Tap the chords. The band does the rest.</p>
+
+    <div class="song-card">
+      <div class="song-art" id="songArt"></div>
+      <div>
+        <div class="song-title">Auld Lang Syne</div>
+        <div class="song-meta">Traditional · public domain · Key of C</div>
+        <div class="song-lyric">“Should auld acquaintance be forgot…”</div>
+      </div>
+    </div>
+
+    <div class="section-label">Meet your 4 chords</div>
+    <div class="chord-row" id="chordRow"></div>
+
+    <div class="how"><b>How to play:</b> tap a chord pad when its bar reaches the line. The piano on top lights up the 3 notes you just played. Chord names sit over the lyrics where they change, <b>just like a real chord sheet.</b></div>
+
+    <label class="toggle">
+      <div>
+        <div class="t1">Adaptive difficulty</div>
+        <div class="t2">Adjusts tempo and hints to how you play</div>
+      </div>
+      <span class="switch"><input type="checkbox" id="adaptive" checked><span></span></span>
+    </label>
+
+    <div class="spacer"></div>
+    <button class="btn" id="startBtn">Start jamming</button>
+    <div class="foot">Turn sound on (iPhone: switch off silent mode)</div>
+  </section>
+
+  <!-- PLAY (landscape, like every Music lesson) -->
+  <section class="screen" id="s-play">
+    <div class="topbar">
+      <button class="icon-btn" id="quitBtn" aria-label="Quit">✕</button>
+      <div class="progress"><i id="prog"></i></div>
+      <div class="combo" id="combo"><b id="comboN">0</b> COMBO</div>
+      <div class="tempo" id="tempo">76 BPM</div>
+    </div>
+    <div class="piano" id="piano"></div>
+    <div class="lane-wrap">
+      <canvas id="lane"></canvas>
+      <div class="feedback" id="fb"></div>
+      <div class="count" id="count"></div>
+      <div class="prompt" id="prompt">Play <b>C</b> to start</div>
+    </div>
+    <div class="lyrics" id="lyricsBox">
+      <div class="lline cur" id="lyrCur"></div>
+      <div class="lline next" id="lyrNext"></div>
+    </div>
+    <div class="pads" id="pads"></div>
+  </section>
+
+  <!-- RESULTS (portrait) -->
+  <section class="screen" id="s-results">
+    <div class="res-head">
+      <div class="res-icon">♪</div>
+      <h2 id="resTitle">Jam complete!</h2>
+      <p id="resSong">You just played <b>Auld Lang Syne</b><br>with <b>C – G – Am – F</b></p>
+    </div>
+    <div class="tiles">
+      <div class="tile" style="border-color:var(--green)"><div class="tl" style="background:var(--green)">ACCURACY</div><div class="tv" id="rAcc" style="color:var(--green)">0%</div></div>
+      <div class="tile" style="border-color:var(--nD)"><div class="tl" style="background:var(--nD)">BEST COMBO</div><div class="tv" id="rCombo" style="color:var(--nD)">0</div></div>
+      <div class="tile" style="border-color:var(--blue)"><div class="tl" style="background:var(--blue)">TOP TEMPO</div><div class="tv" id="rTempo" style="color:var(--blue)">76</div></div>
+    </div>
+    <div class="section-label">Same 4 chords, new order, new song</div>
+    <div class="songs" id="songs"></div>
+    <div class="res-btns">
+      <button class="btn ghost" id="reqBtn">Request a song</button>
+      <button class="btn" id="againBtn">Jam again</button>
+    </div>
+  </section>
+
+  <div class="sheet-bg" id="sheet">
+    <div class="sheet">
+      <h3>Which song do you want to play?</h3>
+      <p>Requests help Duolingo decide which songs to license next.</p>
+      <input id="reqInput" placeholder="Song or artist" autocomplete="off">
+      <button class="btn" id="reqSend">Send request</button>
+    </div>
+  </div>
+
+  <!-- shown if a real phone is turned back to portrait mid-song -->
+  <div class="overlay" id="rotOverlay">
+    <div class="rot-icon"><svg viewBox="0 0 80 80" width="96" height="96"><rect x="25" y="8" width="30" height="64" rx="7" fill="none" stroke="#1CB0F6" stroke-width="5"/><rect x="34" y="14" width="12" height="3" rx="1.5" fill="#1CB0F6"/></svg></div>
+    <div class="rot-title" id="rotTitle">Paused</div>
+    <div class="rot-sub" id="rotSub">Turn your phone sideways to keep jamming.</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ================= device vs desktop frame ================= */
+const phone = document.getElementById('phone');
+const DEVICE = new URLSearchParams(location.search).has('device') ||
+  (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) <= 600);
+if(DEVICE) document.body.classList.add('device');
+const landMQ = matchMedia('(orientation: landscape)');
+const isLand = () => landMQ.matches;
+
+function fitPhone(){
+  if(DEVICE){ phone.style.transform=''; return; }
+  const land = phone.classList.contains('land'), w = land?844:390, h = land?390:844;
+  const s = Math.min(1,(innerHeight-40)/(h+22),(innerWidth-40)/(w+22));
+  phone.style.transform = `scale(${s})`;
+}
+addEventListener('resize', fitPhone); fitPhone();
+
+/* ================= data ================= */
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NOTE = {0:'C',2:'D',4:'E',5:'F',7:'G',9:'A',11:'B'};
+const CHORDS = {
+  C:  {pcs:[0,4,7],  notes:'C · E · G', bass:48, voicing:[48,55,60,64,67], cv:'--nC', key:'A', root:0},
+  G:  {pcs:[7,11,2], notes:'G · B · D', bass:43, voicing:[43,50,55,59,62], cv:'--nG', key:'S', root:7},
+  Am: {pcs:[9,0,4],  notes:'A · C · E', bass:45, voicing:[45,52,57,60,64], cv:'--nA', key:'D', root:9},
+  F:  {pcs:[5,9,0],  notes:'F · A · C', bass:41, voicing:[41,48,53,57,60], cv:'--nF', key:'F', root:5},
+};
+for(const k in CHORDS){ CHORDS[k].color = css(CHORDS[k].cv); CHORDS[k].dark = css(CHORDS[k].cv+'-d'); }
+const PROG = ['C','G','Am','F'];
+
+/* ?song=perfect: Perfect (Ed Sheeran) shown in C, C → Am → F → G. Its lyrics are licensed, so the mockup
+   shows sample lyrics written for it, with the chords above them, and plays no melody. */
+const SONG = new URLSearchParams(location.search).get('song') === 'perfect' ? 'perfect' : 'auld_lang_syne';
+const PH = SONG === 'perfect';
+function setNext(txt){
+  $('lyrNext').textContent = txt;
+}
+function lyricLine(words){   // 3 sung words per bar; first 2 bars = phrase 0, last 2 = phrase 1. "-" at the end joins to the next word
+  const syl=[]; words.forEach((w,k)=>{ const b=Math.floor(k/3), o=[0,1.5,2.5][k%3], l=[1.5,1,1.5][k%3], join=w.endsWith('-');
+    syl.push([b,o,l,null,join?w.slice(0,-1):w,b<2?0:1,join?1:0]); });
+  return syl; }
+// Sample lyrics written for the mockup (Perfect's real lyrics are licensed)
+const PERFECT_LINES = [
+  { chords:[['C','C'],['Am','Am'],['F','F'],['G','G']], syl:lyricLine(['Take','my','hand,','walk','with','me','through','the','night','un-','der','stars']) },
+  { chords:[['C','C'],['Am','Am'],['F','F'],['G','G']], syl:lyricLine(['you','and','I,','hearts','in','time,','one','more','song','till','the','light']) },
+];
+
+/* Auld Lang Syne (traditional, public domain): our own chord chart in C.
+   Two 4-bar lines, alternating A, B, A, B, A, B. Chords are [beat 1, beat 3] per bar.
+   Syllables: [bar, beat offset, length in beats, melody MIDI, text, phrase 0/1, joins next syllable]
+   bar -1 = pickup on beat 4 of the bar before. */
+const LINES = PH ? PERFECT_LINES : [
+  { chords:[['C','C'],['G','G'],['C','C'],['F','F']],
+    syl:[[-1,3,1,67,'Should',0],
+         [0,0,1.5,72,'auld',0],[0,1.5,.5,72,'ac',0,1],[0,2,1,72,'quain',0,1],[0,3,1,76,'tance',0],
+         [1,0,1.5,74,'be',0],[1,1.5,.5,72,'for',0,1],[1,2,1,74,'got,',0],[1,3,1,76,'and',1],
+         [2,0,1.5,72,'nev',1,1],[2,1.5,.5,72,'er',1],[2,2,1,76,'brought',1],[2,3,1,79,'to',1],
+         [3,0,3,81,'mind?',1]] },
+  { chords:[['C','C'],['G','G'],['Am','F'],['C','C']],
+    syl:[[-1,3,1,81,'Should',0],
+         [0,0,1.5,79,'auld',0],[0,1.5,.5,76,'ac',0,1],[0,2,1,76,'quain',0,1],[0,3,1,72,'tance',0],
+         [1,0,1.5,74,'be',0],[1,1.5,.5,72,'for',0,1],[1,2,1,74,'got,',0],[1,3,1,76,'and',1],
+         [2,0,1.5,72,'days',1],[2,1.5,.5,69,'of',1],[2,2,1,69,'auld',1],[2,3,1,67,'lang',1],
+         [3,0,3,72,'syne.',1]] },
+];
+// chord label over a syllable: only where the chord changes (or the first chord of a line)
+LINES.forEach(L=>{
+  const at = i => L.chords[i>>1][i&1];
+  L.lab = L.syl.map(([bar,off])=>{
+    if(bar<0 || (off!==0 && off!==2)) return null;
+    const i = bar*2 + off/2;
+    return (i===0 || at(i)!==at(i-1)) ? i : null;   // index of the hit in this line
+  });
+});
+
+// Hits built on the same 4 chords, each in its own order (all shown in C; originals are in other keys)
+const ORDER = { perfect:['C','Am','F','G'], auld_lang_syne:['C','G','Am','F'] };
+const SONGS = [
+  ['Perfect','Ed Sheeran',['C','Am','F','G']],
+  ['Stand By Me','Ben E. King',['C','Am','F','G']],
+  ['Let It Be','The Beatles',['C','G','Am','F']],
+  ['Someone Like You','Adele',['C','G','Am','F']],
+  ["Don't Stop Believin'",'Journey',['C','G','Am','F']],
+  ['Zombie','The Cranberries',['Am','F','C','G']],
+  ['Despacito','Luis Fonsi ft. Daddy Yankee',['Am','F','C','G']],
+].filter(x => !(PH && x[0]==='Perfect'));
+const TOTAL_LOOPS = 6;          // 6 lines × 4 bars = the verse 3 times; 2 hits per bar
+const PERFECT = 0.085, GOOD = 0.19, AHEAD = 2.6;
+const START_BPM = 76, MIN_BPM = 64, MAX_BPM = 120;
+const KEYMAP = {a:'C', s:'G', d:'Am', f:'F', '1':'C', '2':'G', '3':'Am', '4':'F'};
+
+/* ================= tracking (prototype: console) ================= */
+window.__events = [];
+function track(name, props={}){ const e={event:name, ts:Date.now(), ...props}; window.__events.push(e); console.log('[track]', name, props); }
+
+/* ================= ui helpers ================= */
+const $ = id => document.getElementById(id);
+function kb(pcs, on, w=62, h=30, off='#52656D'){
+  const whites=[0,2,4,5,7,9,11], blacks=[[1,0],[3,1],[6,3],[8,4],[10,5]], ww=w/7;
+  let s=`<svg class="kb" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">`;
+  whites.forEach((pc,i)=>{ const a=pcs.includes(pc);
+    s+=`<rect x="${i*ww+0.8}" y="0" width="${ww-1.6}" height="${h}" rx="2.5" fill="${a?on:off}"/>`; });
+  blacks.forEach(([pc,after])=>{ const bw=ww*0.5;
+    s+=`<rect x="${(after+1)*ww-bw/2}" y="0" width="${bw}" height="${h*0.55}" rx="2" fill="#131F24"/>`; });
+  return s+'</svg>';
+}
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id)); $('toast').classList.toggle('play', id==='s-play'); }
+let toastTimer;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2300); }
+function feedback(text, cls){ const f=$('fb'); f.className='feedback'; void f.offsetWidth; f.textContent=text; f.className='feedback pop '+cls; }
+
+// static UI
+$('songArt').innerHTML = PROG.map(n=>`<i style="background:${CHORDS[n].color}"></i>`).join('');
+$('chordRow').innerHTML = PROG.map(n=>`<div class="chord-chip"><b style="color:${CHORDS[n].color}">${n}</b>${kb(CHORDS[n].pcs, CHORDS[n].color)}</div>`).join('');
+// piano across the top shows the notes; the 4 chord pads along the bottom are what you tap
+const SHAPE = {C:[60,64,67], G:[67,71,74], Am:[69,72,76], F:[65,69,72]};   // root-position shapes
+const WHITES = [60,62,64,65,67,69,71,72,74,76,77,79,81,83,84];             // C4 to C6
+const padHTML = n => { const c=CHORDS[n];
+  return `<button class="pad" data-chord="${n}" style="--cc:${c.color}"><span class="key">${c.key}</span>
+    <span class="pn">${n}</span><span class="pk">${c.notes}</span></button>`; };
+const pianoHTML = () => {
+  const nW = WHITES.length, bw = 100/nW*0.56;
+  let h = WHITES.map(m=>{ const nm=NOTE[m%12]; return `<div class="wkey" data-m="${m}" style="--nc:var(--n${nm})"><span class="lab">${nm}</span></div>`; }).join('');
+  WHITES.forEach((m,i)=>{ if([0,2,5,7,9].includes(m%12) && i<nW-1) h += `<div class="bkey" style="left:calc(${(i+1)*100/nW}% - ${bw/2}%);width:${bw}%"></div>`; });
+  return h;
+};
+$('piano').innerHTML = pianoHTML();
+$('pads').innerHTML = PROG.map(padHTML).join('');
+$('songs').innerHTML = SONGS.map(([t,a,o])=>{ const same = o.join()===ORDER[SONG].join();
+  return `<div class="song"><div><div class="st">${t}</div><div class="sa">${a}${same?' · <b class="same">same order</b>':''}</div></div>
+    <div class="ord">${o.map(c=>`<i style="--cc:${CHORDS[c].color}">${c}</i>`).join('')}</div></div>`; }).join('')
+  + `<div class="songs-note">Shown in C; the originals are in other keys. The list depends on what's licensed.</div>`;
+if(PH){
+  document.querySelector('.song-title').textContent = 'Perfect';
+  document.querySelector('.song-meta').textContent = 'Ed Sheeran · shown in C';
+  document.querySelector('.song-lyric').textContent = 'C → Am → F → G, the whole verse';
+  $('resSong').innerHTML = 'You just played <b>Perfect</b><br>with <b>C – Am – F – G</b>';
+}
+
+const padEls = {}; document.querySelectorAll('.pad').forEach(p=>padEls[p.dataset.chord]=p);
+const keyEls = {}; document.querySelectorAll('.wkey').forEach(k=>keyEls[k.dataset.m]=k);
+let litTimer;
+// a tap lights the pad and the chord's 3 keys on the piano
+function flashPad(name){
+  const p=padEls[name], c=CHORDS[name]; p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
+  clearTimeout(p._ft); p._ft=setTimeout(()=>p.classList.remove('flash'), 160);
+  Object.values(keyEls).forEach(k=>k.classList.remove('lit'));
+  SHAPE[name].forEach(m=>{ keyEls[m].style.setProperty('--c', c.color); keyEls[m].classList.add('lit'); });
+  clearTimeout(litTimer); litTimer=setTimeout(()=>Object.values(keyEls).forEach(k=>k.classList.remove('lit')), 380);
+}
+// the next chord (while hints are on): its pad and its 3 keys are outlined
+function targetPad(name){
+  for(const k in padEls) padEls[k].classList.toggle('target', k===name);
+  Object.values(keyEls).forEach(k=>k.classList.remove('target'));
+  if(name) SHAPE[name].forEach(m=>{ keyEls[m].style.setProperty('--t', CHORDS[name].color); keyEls[m].classList.add('target'); });
+}
+// a line of lyrics with chord labels, straight from the chart (before it's scheduled)
+function chartPhraseHTML(j){
+  const L=LINES[(j>>1)%2];
+  return L.syl.map((x,i)=>[x,i]).filter(([x])=>x[5]===j%2).map(([x,i])=>{
+    const h=L.lab[i], ch = h==null ? null : L.chords[h>>1][h&1];
+    const lab = ch ? `<b class="ch" style="--cc:${CHORDS[ch].color}">${ch}</b>` : '';
+    return `<span class="syw">${lab}<span class="sy">${x[4]}</span></span>${x[6]?'':' '}`;
+  }).join('');
+}
+
+/* ================= audio ================= */
+let ctx, master, bus, noiseBuf;
+function initAudio(){
+  if(!ctx){
+    ctx = new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4;
+    master = ctx.createGain(); master.gain.value = 0.9; master.connect(comp); comp.connect(ctx.destination);
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+  }
+  if(ctx.state==='suspended') ctx.resume();
+}
+function newBus(){ if(bus){ try{bus.disconnect()}catch(e){} } bus = ctx.createGain(); bus.connect(master); }
+const mtof = m => 440*Math.pow(2,(m-69)/12);
+function env(g,t,a,peak,dur){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); }
+function noise(t, dur, type, freq, peak, dest=bus){
+  const s=ctx.createBufferSource(); s.buffer=noiseBuf; const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq;
+  const g=ctx.createGain(); env(g,t,0.002,peak,dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t); s.stop(t+dur+0.05);
+}
+function kick(t){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='sine';
+  o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(48,t+0.12); env(g,t,0.003,0.95,0.28);
+  o.connect(g); g.connect(bus); o.start(t); o.stop(t+0.32); }
+function snare(t){ noise(t,0.16,'highpass',1300,0.30);
+  const o=ctx.createOscillator(), g=ctx.createGain(); o.type='triangle'; o.frequency.value=190; env(g,t,0.002,0.16,0.08); o.connect(g); g.connect(bus); o.start(t); o.stop(t+0.1); }
+function hat(t,v=0.07){ noise(t,0.045,'highpass',7500,v); }
+function crash(t){ noise(t,1.8,'highpass',4500,0.22); }
+function click(t,accent){ const o=ctx.createOscillator(), g=ctx.createGain(); o.type='square'; o.frequency.value=accent?1760:1320;
+  env(g,t,0.002,0.12,0.06); o.connect(g); g.connect(bus); o.start(t); o.stop(t+0.08); }
+function bassNote(m,t,dur){ const o=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+  o.type='sawtooth'; o.frequency.value=mtof(m); f.type='lowpass'; f.frequency.value=750; f.Q.value=3;
+  env(g,t,0.01,0.2,dur); o.connect(f); f.connect(g); g.connect(bus); o.start(t); o.stop(t+dur+0.05); }
+// the "voice": melody line the lyrics follow
+function melNote(m,t,dur){ const o=ctx.createOscillator(), o2=ctx.createOscillator(), g=ctx.createGain(), g2=ctx.createGain();
+  o.type='triangle'; o.frequency.value=mtof(m); o2.type='sine'; o2.frequency.value=mtof(m+12);
+  o.frequency.setValueAtTime(mtof(m),t);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.12,t+0.02); g.gain.setTargetAtTime(0.07,t+0.05,dur*0.5); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  env(g2,t,0.01,0.03,dur*0.6); o.connect(g); o2.connect(g2); g.connect(bus); g2.connect(bus);
+  o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05); }
+function strum(name, t, vol=1){
+  CHORDS[name].voicing.forEach((m,i)=>{ const tt=t+i*0.016;
+    const o1=ctx.createOscillator(), o2=ctx.createOscillator(), f=ctx.createBiquadFilter(), g=ctx.createGain();
+    o1.type='sawtooth'; o2.type='triangle'; o1.frequency.value=mtof(m); o2.frequency.value=mtof(m); o2.detune.value=7;
+    f.type='lowpass'; f.frequency.setValueAtTime(3400,tt); f.frequency.exponentialRampToValueAtTime(850,tt+0.5);
+    env(g,tt,0.004,0.09*vol,1.5); o1.connect(f); o2.connect(f); f.connect(g); g.connect(bus);
+    o1.start(tt); o2.start(tt); o1.stop(tt+1.6); o2.stop(tt+1.6); });
+}
+
+/* ================= flow: intro card → landscape lesson, the way every Music lesson opens ================= */
+let S = {running:false};
+// Real phones: ask for landscape the way the app would (works on Android Chrome; iOS Safari can't lock, so the overlay asks)
+function lockLandscape(){
+  try{ const el=document.documentElement;
+    if(el.requestFullscreen && !document.fullscreenElement)
+      el.requestFullscreen().then(()=>screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(()=>{});
+  }catch(e){}
+}
+function unlockOrientation(){
+  try{ if(screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); if(document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+}
+function begin(){
+  initAudio();                                  // must happen inside the tap (iOS)
+  if(DEVICE) lockLandscape(); else { phone.classList.add('land'); fitPhone(); }
+  openJam();
+  if(DEVICE && !isLand()) pause();
+}
+function toPortrait(){ if(DEVICE) unlockOrientation(); phone.classList.remove('land'); fitPhone(); }
+function pause(){
+  S.paused = true;
+  $('rotTitle').textContent = S.waiting ? 'Turn your phone sideways' : 'Paused';
+  $('rotSub').textContent = S.waiting ? 'Music lessons play in landscape.' : 'Turn your phone sideways to keep jamming.';
+  $('rotOverlay').classList.add('show');
+  if(!S.waiting){ ctx.suspend(); track('chordjam_paused', {reason:'rotated_portrait'}); }
+}
+function resume(){
+  S.paused = false; $('rotOverlay').classList.remove('show');
+  if(!S.waiting){ ctx.resume(); track('chordjam_resumed'); }
+}
+landMQ.addEventListener('change', ()=>{
+  if(!DEVICE || !S.running) return;
+  if(!isLand() && !S.paused) pause();
+  else if(isLand() && S.paused) resume();
+});
+
+/* ================= session ================= */
+function latency(){ return (ctx.outputLatency||0) + (ctx.baseLatency||0); }
+
+// open the jam screen and wait for the learner, like "Play E to start" in song lessons
+function openJam(){
+  newBus();
+  const adaptive = $('adaptive').checked;
+  S = {running:true, waiting:true, adaptive, bpm:START_BPM, topBpm:START_BPM, hints:true, notes:[], bars:[], beats:[], beatIdx:0,
+       loopsMade:0, loopInfo:[], phrases:[], curPh:-1, upEl:null, toasts:[], combo:0, best:0, songEnd:null, targetKey:'',
+       res:{perfect:0,good:0,miss:0,wrong:0}, totalNotes:TOTAL_LOOPS*8, startedAt:Date.now()};
+  show('s-play'); $('tempo').textContent = S.bpm+' BPM'; $('tempo').classList.remove('ai');
+  $('combo').classList.remove('on'); $('prog').style.width='0%'; $('count').textContent='';
+  $('prompt').classList.add('show'); targetPad('C'); padEls.C.classList.add('wait');
+  $('lyrCur').innerHTML = chartPhraseHTML(0); setNext(LINES[0].syl.filter(x=>x[5]===1).map(x=>x[4]+(x[6]?'':' ')).join(''));
+  requestAnimationFrame(frame);
+}
+// the learner played C: count in, then the band comes in
+function go(){
+  S.waiting = false; $('prompt').classList.remove('show'); padEls.C.classList.remove('wait');
+  targetPad(null); S.targetKey = '';
+  const beat = 60/S.bpm, t0 = ctx.currentTime + 0.35;
+  for(let i=0;i<4;i++){ click(t0+i*beat, i===0); S.beats.push(t0+i*beat); }
+  S.countStart = t0; S.countBeat = beat; S.loop0 = t0 + 4*beat; S.nextLoopStart = S.loop0;
+  makeLoop();
+  S.startedAt = Date.now();
+  track('chordjam_session_started', {song:SONG, bpm:S.bpm, adaptive:S.adaptive, orientation:'landscape'});
+}
+
+function adapt(prevLoop, start){
+  const ns = S.notes.filter(n=>n.loop===prevLoop && n.judged);
+  if(ns.length<4) return;
+  const score = {perfect:1, good:0.7, wrong:0, miss:0};
+  const acc = ns.reduce((a,n)=>a+score[n.judged],0)/ns.length;
+  let msg=null;
+  if(acc>=0.85){
+    if(S.hints && S.bpm>=82){ S.hints=false; msg='Color hints off. You know these!'; }
+    else if(S.bpm<MAX_BPM){ S.bpm=Math.min(MAX_BPM,S.bpm+6); msg=`🔥 Speeding up → ${S.bpm} BPM`; }
+  } else if(acc<0.55){
+    if(!S.hints){ S.hints=true; msg='Hints back on. Take a breath'; }
+    else if(S.bpm>MIN_BPM){ S.bpm=Math.max(MIN_BPM,S.bpm-6); msg=`Slowing down → ${S.bpm} BPM`; }
+  }
+  if(msg){ S.toasts.push({t:start, msg}); track('chordjam_difficulty_adjusted', {after_loop:prevLoop, accuracy:+acc.toFixed(2), bpm:S.bpm, hints:S.hints}); }
+}
+
+function makeLoop(){
+  const k = S.loopsMade, start = S.nextLoopStart, last = k===TOTAL_LOOPS-1;
+  const prevBeat = k===0 ? S.countBeat : 60/S.loopInfo[k-1].bpm;
+  if(k>0 && S.adaptive) adapt(k-1, start);
+  S.topBpm = Math.max(S.topBpm, S.bpm);
+  const beat = 60/S.bpm, L = LINES[k%2], hits = [];
+  for(let b=0;b<4;b++){
+    const barT = start + b*4*beat, fin = last && b===3;
+    S.bars.push(barT);
+    for(let i=0;i<4;i++){
+      const t = barT + i*beat, ch = L.chords[b][i<2?0:1]; S.beats.push(t);
+      if(fin){ if(i===0){ kick(t); crash(t); bassNote(CHORDS[ch].bass, t, beat*3.6); } }
+      else {
+        if(i===0||i===2) kick(t); else snare(t);
+        hat(t, 0.06); hat(t+beat/2, 0.035);
+        bassNote(CHORDS[ch].bass, t, beat*0.85);
+      }
+      if(i===0||i===2){ const n={t, dur:2*beat, chord:ch, hint:S.hints, loop:k, judged:null}; S.notes.push(n); hits.push(n); }
+    }
+  }
+  // melody + timed lyrics for this line
+  const syl = L.syl.map(([bar,off,len,midi,text,ph,join],i)=>{
+    const t = bar<0 ? start-(4-off)*prevBeat : start+(bar*4+off)*beat;
+    const d = len*(bar<0?prevBeat:beat);
+    if(midi!=null) melNote(midi, t, d*0.94);
+    return {t, d, text, ph, join, note: L.lab[i]==null ? null : hits[L.lab[i]]};
+  });
+  [0,1].forEach(ph=>{ const s=syl.filter(x=>x.ph===ph); S.phrases.push({start:s[0].t, syl:s}); });
+  S.loopInfo.push({start, bpm:S.bpm});
+  S.nextLoopStart = start + 16*beat;
+  S.loopsMade++;
+  if(last) S.songEnd = start + 14*beat;     // last hit: beat 3 of the final bar
+}
+
+function judge(n, result, off, tapped){
+  n.judged = result; n.jt = ctx.currentTime - latency(); S.res[result]++;
+  if(result==='perfect'||result==='good'){ S.combo++; S.best=Math.max(S.best,S.combo); } else S.combo=0;
+  if(n.labEl && (result==='miss'||result==='wrong')) n.labEl.classList.add('bad');
+  $('comboN').textContent = S.combo; $('combo').classList.toggle('on', S.combo>=3);
+  track('chordjam_chord_judged', {expected:n.chord, tapped:tapped||null, result, offset_ms: off==null?null:Math.round(off*1000), bpm:S.bpm, hints:n.hint, loop:n.loop});
+}
+
+function onPad(name){
+  if(!S.running || S.paused) return;
+  flashPad(name);
+  if(S.waiting){
+    if(name==='C'){ strum('C', ctx.currentTime, 0.6); go(); }
+    else { strum(name, ctx.currentTime, 0.4); feedback('Play C to start', 'miss'); }
+    return;
+  }
+  const now = ctx.currentTime - latency();
+  let best=null, bd=Infinity;
+  for(const n of S.notes){ if(n.judged) continue; const d=Math.abs(now-n.t); if(d<=GOOD && d<bd){ bd=d; best=n; } if(n.t>now+GOOD) break; }
+  if(!best){ strum(name, ctx.currentTime, 0.45); return; }   // free strum, no penalty
+  const off = now - best.t;
+  if(best.chord===name){
+    const r = Math.abs(off)<=PERFECT ? 'perfect' : 'good';
+    strum(name, ctx.currentTime, 1);
+    judge(best, r, off, name);
+    feedback(r==='perfect' ? 'Perfect!' : (off<0 ? 'Good · a bit early' : 'Good · a bit late'), r);
+    if(navigator.vibrate) navigator.vibrate(12);
+  } else {
+    strum(name, ctx.currentTime, 0.6);
+    judge(best, 'wrong', off, name);
+    feedback(`That's ${name}. Needed ${best.chord}`, 'wrong');
+    if(navigator.vibrate) navigator.vibrate([25,40,25]);
+  }
+}
+
+function frame(){
+  if(!S.running) return;
+  if(S.waiting){ drawLane(ctx.currentTime); requestAnimationFrame(frame); return; }
+  const now = ctx.currentTime - latency();
+  if(S.loopsMade<TOTAL_LOOPS && ctx.currentTime >= S.nextLoopStart - 2.6) makeLoop();
+
+  for(const n of S.notes){ if(!n.judged && now > n.t + GOOD){ judge(n,'miss',null,null); feedback('Miss','miss'); } }
+  while(S.toasts.length && now >= S.toasts[0].t){ toast(S.toasts.shift().msg); $('tempo').classList.add('ai'); setTimeout(()=>$('tempo').classList.remove('ai'),1200); }
+
+  const c = $('count');
+  if(now < S.loop0){ const i = Math.floor((now - S.countStart)/S.countBeat); c.textContent = i>=0 ? String(i+1) : ''; }
+  else c.textContent = '';
+
+  let cur = S.loopInfo[0]; for(const L of S.loopInfo){ if(L.start<=now) cur=L; }
+  $('tempo').textContent = cur.bpm + ' BPM';
+
+  const judged = S.notes.filter(n=>n.judged).length;
+  $('prog').style.width = Math.min(100, judged/S.totalNotes*100) + '%';
+
+  const next = S.notes.find(n=>!n.judged && n.t >= now - GOOD);
+  updateTarget(next);
+  updateLyrics(now, next);
+  drawLane(now);
+
+  if(S.songEnd!==null && now > S.songEnd + 1.4){ endSession(); return; }
+  requestAnimationFrame(frame);
+}
+
+function updateTarget(n){
+  const key = n ? n.chord + (n.hint?'h':'') : '';
+  if(key===S.targetKey) return; S.targetKey = key;
+  targetPad(n && n.hint ? n.chord : null);
+}
+
+/* ---------- lyrics: current phrase (chords over words, karaoke fill) + next phrase ---------- */
+function phraseText(syl){ return syl.map(s=>s.text+(s.join?'':' ')).join(''); }
+function renderPhrase(i){
+  const P = S.phrases[i];
+  $('lyrCur').innerHTML = P.syl.map(s=>{
+    const n=s.note, lab = n ? `<b class="ch" style="--cc:${n.hint?CHORDS[n.chord].color:'var(--text)'}">${n.chord}</b>` : '';
+    return `<span class="syw">${lab}<span class="sy">${s.text}</span></span>${s.join?'':' '}`;
+  }).join('');
+  const sws = $('lyrCur').querySelectorAll('.syw');
+  P.syl.forEach((s,j)=>{ s.el = sws[j].querySelector('.sy'); s.lp=-1; if(s.note){ s.note.labEl = sws[j].querySelector('.ch');
+    if(s.note.judged==='miss'||s.note.judged==='wrong') s.note.labEl.classList.add('bad'); } });
+  // next phrase: timed if already scheduled, otherwise from the song chart
+  const j = i+1; let txt='';
+  if(S.phrases[j]) txt = phraseText(S.phrases[j].syl);
+  else if(j < TOTAL_LOOPS*2){ const L=LINES[(j>>1)%2]; txt = L.syl.filter(x=>x[5]===j%2).map(x=>x[4]+(x[6]?'':' ')).join(''); }
+  setNext(txt);
+}
+function updateLyrics(now, next){
+  let i=0; for(let j=0;j<S.phrases.length;j++) if(S.phrases[j].start <= now+0.25) i=j;
+  if(i!==S.curPh){ S.curPh=i; renderPhrase(i); }
+  for(const s of S.phrases[i].syl){
+    const p = Math.max(0, Math.min(1, (now - s.t)/Math.max(0.12, Math.min(s.d, 0.6))));
+    const q = Math.round(p*50);
+    if(q!==s.lp){ s.lp=q; s.el.style.setProperty('--p', (q*2)+'%'); }
+  }
+  const up = next && next.labEl && next.t - now < 1.2 ? next.labEl : null;
+  if(up!==S.upEl){ if(S.upEl) S.upEl.classList.remove('up'); if(up) up.classList.add('up'); S.upEl=up; }
+}
+
+function rr(g,x,y,w,h,r){ r=Math.max(0,Math.min(r,w/2,h/2)); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function drawLane(now){
+  const cv=$('lane'), g=cv.getContext('2d'), dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
+  if(cv.width!==Math.round(W*dpr) || cv.height!==Math.round(H*dpr)){ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  if(W<80 || H<40) return;
+  // room for the clef above the staff (2 gaps) and the low C below it (1.6 gaps)
+  const gap=Math.min(24,(H-8)/7.6), top=Math.max(4,(H-gap*7.6)/2)+2*gap, bottomLine=top+4*gap, step=gap/2, BH=gap*1.15;
+  const clefW=Math.round(gap*2.3)+10, hitX=clefW+14, pps=(W-hitX)/AHEAD;
+  g.strokeStyle='#37464F'; g.lineWidth=2.5;
+  for(let i=0;i<5;i++){ const y=top+i*gap; g.beginPath(); g.moveTo(4,y); g.lineTo(W,y); g.stroke(); }
+  g.beginPath(); g.moveTo(4,top); g.lineTo(4,bottomLine); g.stroke();
+  // treble clef, curl around the G line
+  g.fillStyle='#F1F7FB'; g.font=`${gap*4.3}px "Noto Music"`; g.textAlign='left'; g.textBaseline='alphabetic';
+  g.fillText('\u{1D11E}', 10, bottomLine - 0.2*gap);
+  g.save(); g.beginPath(); g.rect(clefW+4, 0, W, H); g.clip();       // notes slide under the clef, not over it
+  for(const b of S.bars){ const x=hitX+(b-now)*pps; if(x<hitX+6||x>W) continue; g.beginPath(); g.moveTo(x,top); g.lineTo(x,bottomLine); g.stroke(); }
+  // root note -> staff position (E4 = bottom line)
+  const stepOf = {0:-2, 2:-1, 4:0, 5:1, 7:2, 9:3, 11:4};
+  const yOf = n => bottomLine - stepOf[CHORDS[n.chord].root]*step;
+  const fs = Math.round(Math.max(12, BH*0.62));
+  if(S.waiting){   // the first C, parked at the line until the learner plays it
+    const c=CHORDS.C, w=2*60/S.bpm*pps-6, y=yOf({chord:'C'})-BH/2, x=hitX+6;
+    rr(g,x,y,w,BH,6); g.fillStyle=c.color; g.fill();
+    g.save(); rr(g,x,y,w,BH,6); g.clip(); g.fillStyle=c.dark; g.fillRect(x,y,8,BH); g.restore();
+    g.fillStyle='rgba(255,255,255,.28)'; rr(g,x+11,y+3,w-18,3.5,2); g.fill();
+    g.fillStyle='#131F24'; g.font=`900 ${fs}px Nunito, system-ui, sans-serif`; g.textBaseline='middle'; g.fillText('C', x+13, y+BH/2+2);
+  }
+  for(let i=S.notes.length-1;i>=0;i--){
+    const n=S.notes[i]; let x=hitX+(n.t-now)*pps; let w=n.dur*pps-6; const y=yOf(n)-BH/2;
+    if(x>W || x+w<0) continue;
+    const c=CHORDS[n.chord], hit = n.judged==='perfect'||n.judged==='good', bad = n.judged==='miss'||n.judged==='wrong';
+    if(hit){ const cut=hitX-x; if(cut>0){ x=hitX; w-=cut; } if(w<=2) continue; }   // consumed by the playhead
+    const fill = bad ? '#2A3A42' : (n.hint||hit ? c.color : '#52656D');
+    const cap  = bad ? '#22313A' : (n.hint||hit ? c.dark  : '#3C4B53');
+    const txt  = bad ? '#52656D' : (n.hint||hit ? '#131F24' : '#F1F7FB');
+    rr(g,x,y,w,BH,6); g.fillStyle=fill; g.fill();
+    if(!hit || x>hitX){ g.save(); rr(g,x,y,w,BH,6); g.clip(); g.fillStyle=cap; g.fillRect(x,y,8,BH); g.restore(); }
+    if(!bad){ g.fillStyle='rgba(255,255,255,.28)'; rr(g,x+11,y+3,Math.max(0,w-18),3.5,2); g.fill(); }
+    if(w>30){ g.fillStyle=txt; g.font=`900 ${fs}px Nunito, system-ui, sans-serif`; g.textAlign='left'; g.textBaseline='middle'; g.fillText(n.chord, x+13, y+BH/2+2); }
+    if(hit){ const age=now-n.jt; if(age<0.35){ g.save(); g.globalAlpha=(1-age/0.35)*0.6; g.fillStyle=c.color;
+      g.beginPath(); g.arc(hitX, y+BH/2, 14+age*70, 0, Math.PI*2); g.fill(); g.restore(); } }
+  }
+  g.restore();
+  // playhead (pulses on the beat)
+  while(S.beatIdx < S.beats.length-1 && S.beats[S.beatIdx+1] <= now) S.beatIdx++;
+  const b0=S.beats[S.beatIdx], b1=S.beats[S.beatIdx+1];
+  let pulse=0; if(b1 && now>=b0){ const ph=(now-b0)/(b1-b0); pulse=Math.pow(Math.max(0,1-ph),3); }
+  g.fillStyle = pulse>0.4 ? '#7A8E97' : '#52656D';
+  rr(g,hitX-4,3,8,H-6,4); g.fill();
+}
+
+function endSession(){
+  S.running=false; targetPad(null); padEls.C.classList.remove('wait'); $('prompt').classList.remove('show');
+  const r=S.res, total=r.perfect+r.good+r.miss+r.wrong;
+  const acc = total ? Math.round((r.perfect + r.good*0.7)/total*100) : 0;
+  $('rAcc').textContent = acc+'%'; $('rCombo').textContent = S.best; $('rTempo').textContent = S.topBpm;
+  $('resTitle').textContent = acc>=85 ? 'You nailed it!' : acc>=60 ? 'Jam complete!' : 'Good start!';
+  track('chordjam_session_completed', {song:SONG, accuracy:acc, best_combo:S.best, top_bpm:S.topBpm, ...r, duration_s:Math.round((Date.now()-S.startedAt)/1000), adaptive:S.adaptive});
+  track('chordjam_unlock_list_viewed', {songs:SONGS.length});
+  toPortrait(); show('s-results');
+}
+function stopSession(reason){
+  if(!S.running) return;
+  S.running=false; targetPad(null); padEls.C.classList.remove('wait'); $('prompt').classList.remove('show');
+  const judged=S.notes.filter(n=>n.judged).length;
+  track('chordjam_session_quit', {reason, before_start:!!S.waiting, progress:+(judged/S.totalNotes).toFixed(2)});
+  try{ bus.gain.setTargetAtTime(0, ctx.currentTime, 0.03); }catch(e){}
+  if(S.paused){ S.paused=false; $('rotOverlay').classList.remove('show'); ctx.resume(); }
+  toPortrait(); show('s-start');
+}
+
+/* ================= input ================= */
+document.querySelectorAll('.pad').forEach(p=>{
+  const name=p.dataset.chord;
+  p.addEventListener('pointerdown', e=>{ e.preventDefault(); p.classList.add('down'); onPad(name); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>p.addEventListener(ev, ()=>p.classList.remove('down')));
+  p.addEventListener('contextmenu', e=>e.preventDefault());
+});
+document.addEventListener('keydown', e=>{
+  if(e.repeat || document.activeElement===$('reqInput')) return;
+  const name=KEYMAP[e.key.toLowerCase()]; if(!name) return;
+  const p=document.querySelector(`.pad[data-chord="${name}"]`); p.classList.add('down'); setTimeout(()=>p.classList.remove('down'),90);
+  onPad(name);
+});
+$('startBtn').addEventListener('click', begin);
+$('againBtn').addEventListener('click', ()=>{ track('chordjam_replay_tapped'); begin(); });
+$('quitBtn').addEventListener('click', ()=>stopSession('quit_button'));
+$('reqBtn').addEventListener('click', ()=>{ $('sheet').classList.add('show'); $('reqInput').value=''; setTimeout(()=>$('reqInput').focus(),50); track('chordjam_request_opened'); });
+$('sheet').addEventListener('click', e=>{ if(e.target.id==='sheet') $('sheet').classList.remove('show'); });
+$('reqSend').addEventListener('click', ()=>{ const q=$('reqInput').value.trim(); if(!q) return;
+  track('chordjam_song_requested', {query:q}); $('sheet').classList.remove('show'); toast('Thanks! Request sent 🎵'); });
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) stopSession('app_backgrounded'); });
+</script>
+</body>
+</html>
