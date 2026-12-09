@@ -380,8 +380,10 @@ const SONGS = [
 ].filter(x => !(PH && x[0]==='Perfect'));
 const TOTAL_LOOPS = 6;          // 6 lines × 4 bars = the verse 3 times; 2 hits per bar
 const PERFECT = 0.085, GOOD = 0.19, AHEAD = 2.6;
-// Perfect mode: a slow sway (each beat splits in 3, like 12/8), so tempos run lower
-const START_BPM = PH ? 63 : 76, MIN_BPM = PH ? 54 : 64, MAX_BPM = PH ? 84 : 120, STEP = PH ? 4 : 6;
+// Tempo tops out at the song's own tempo (SONG_BPM). It starts slower and gets there in 3 speed-ups.
+// Auld Lang Syne: about 80 BPM in common sing-along recordings. Perfect: 63 BPM in 12/8 (each beat splits in 3).
+const SONG_BPM = PH ? 63 : 80, STEP = PH ? 4 : 5;
+const START_BPM = SONG_BPM - 3*STEP, MIN_BPM = START_BPM - 2*STEP, MAX_BPM = SONG_BPM;
 const KEYMAP = {a:'C', s:'G', d:'Am', f:'F', '1':'C', '2':'G', '3':'Am', '4':'F'};
 
 /* ================= tracking (prototype: console) ================= */
@@ -583,8 +585,8 @@ function adapt(prevLoop, start){
   const acc = ns.reduce((a,n)=>a+score[n.judged],0)/ns.length;
   let msg=null;
   if(acc>=0.85){
-    if(S.hints && S.bpm>=START_BPM+6){ S.hints=false; msg='Color hints off. You know these!'; }
-    else if(S.bpm<MAX_BPM){ S.bpm=Math.min(MAX_BPM,S.bpm+STEP); msg=`🔥 Speeding up → ${S.bpm} BPM`; }
+    if(S.hints && S.bpm>=START_BPM+STEP){ S.hints=false; msg='Color hints off. You know these!'; }
+    else if(S.bpm<MAX_BPM){ S.bpm=Math.min(MAX_BPM,S.bpm+STEP); msg = S.bpm===MAX_BPM ? `🔥 ${S.bpm} BPM, the song's real speed!` : `🔥 Speeding up → ${S.bpm} BPM`; }
   } else if(acc<0.55){
     if(!S.hints){ S.hints=true; msg='Hints back on. Take a breath'; }
     else if(S.bpm>MIN_BPM){ S.bpm=Math.max(MIN_BPM,S.bpm-STEP); msg=`Slowing down → ${S.bpm} BPM`; }

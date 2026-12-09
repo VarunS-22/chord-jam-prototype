@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1360">
+<meta name="viewport" content="width=1400">
 <title>Chord Jam · chord exercises and theory visuals</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -13,6 +13,8 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Nunito',system-ui,sans-serif;background:#0B1316;color:var(--text);padding:48px 0 96px}
 .wrap{width:1296px;margin:0 auto}
+.lead1{font:700 16px/1.45 'Nunito';color:var(--sub);margin-top:12px;max-width:900px}
+.lead1 b{color:var(--text)}
 header h1{font:900 38px/1.1 'Nunito'}
 header p{font:700 17px/1.45 'Nunito';color:var(--sub);margin-top:10px;max-width:900px}
 .legend{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
@@ -24,10 +26,11 @@ header p{font:700 17px/1.45 'Nunito';color:var(--sub);margin-top:10px;max-width:
 /* ---------- exercise cards ---------- */
 .card{margin-top:30px;padding-top:30px;border-top:2px solid #1A272D}
 .card .num{font:800 13px/1 'Nunito';letter-spacing:1.1px;text-transform:uppercase;color:var(--sub)}
+.kind{display:inline-block;font:900 11px/1 'Nunito';letter-spacing:1px;padding:4px 7px;border-radius:7px;margin-right:8px;border:2px solid var(--line);color:var(--text)}
+.kind.idea{color:var(--sub);border-style:dashed}
 .card h2{font:900 28px/1.15 'Nunito';margin:6px 0 20px}
 .row{display:flex;gap:40px;align-items:center}
 aside{flex:1;min-width:0}
-.reuse{display:inline-block;font:800 13px/1.2 'Nunito';color:var(--bg);background:var(--green);border-radius:9px;padding:7px 10px;margin-bottom:16px}
 aside h4{font:900 13px/1 'Nunito';letter-spacing:1px;text-transform:uppercase;color:var(--sub);margin:0 0 7px}
 aside p{font:700 16px/1.45 'Nunito';margin-bottom:16px}
 aside p b{color:#fff}
@@ -129,7 +132,6 @@ table.mx{border-collapse:separate;border-spacing:5px;margin-top:6px}
 .prog .cs{display:flex;gap:8px;align-items:center}
 .prog .songs{font:700 14px/1.4 'Nunito';color:#C9D6DD}
 .prog .songs b{color:#fff}
-.tag{display:inline-block;font:800 11px/1 'Nunito';color:var(--sub);border:2px solid var(--line);border-radius:7px;padding:4px 6px;margin-left:6px;vertical-align:middle}
 .circ{display:flex;gap:26px;align-items:center}
 .circ svg{flex:none}
 .foot{font:700 13px/1.5 'Nunito';color:var(--dim);margin-top:48px}
@@ -139,17 +141,18 @@ table.mx{border-collapse:separate;border-spacing:5px;margin-top:6px}
 <div class="wrap">
 <header>
   <h1>Chord exercises, taught the Duolingo way</h1>
-  <p>Mockups for the deck. Every chord exercise reuses a format Music already has, so the course gains grammar without new mechanics. The learner never sees words like "dominant" or "circle of fifths". The gold boxes say what's underneath, for the product team. Tap any ▶ to hear it.</p>
-  <div class="legend"><span><b>Green tag</b> · existing Music exercise it reuses</span><span><b>Gold box</b> · the theory underneath (for the team)</span><span><b>Chord colors</b> · a chord takes its root note's color, like notes in Music today</span></div>
+  <p>Every chord exercise reuses a format Music already has, so the course gains grammar without new mechanics. The learner never sees words like "dominant" or "circle of fifths". The gold boxes say what's underneath, for the product team. Tap any ▶ to hear it.</p>
+  <div class="legend"><span><b>Gold box</b> · the theory underneath (for the team)</span><span><b>Chord colors</b> · a chord takes its root note's color, like notes in Music today</span></div>
 </header>
 
 <div class="part">Part 1 · What the learner sees</div>
+<p class="lead1"><b>Core</b> exercises are what every new chord gets: name it, choose its keys, play it in a progression. <b>Idea</b> exercises show what else the course could teach. A good course keeps to a few lesson types, and Duolingo uses only a few, so the final unit would pick a small set from these.</p>
 <div id="exercises"></div>
 
 <div class="part team">Part 2 · For the team: why these chords go together</div>
 <div class="grid" id="team"></div>
 
-<p class="foot">Illustrative mockups. No Duolingo characters are used; real lesson screens would add the usual character prompt. Songs are examples of the pattern; the in-app list depends on licensing.</p>
+<p class="foot">Illustrative mockups. No Duolingo characters are used; real lesson screens would add the usual character prompt. Songs are examples of the pattern; the in-app list depends on licensing. Chord orders checked against published chord charts (Ultimate Guitar, Hooktheory) for each song's main loop.</p>
 </div>
 
 <script>
@@ -209,41 +212,41 @@ function staff(w, h, notes, gap=19){
 
 /* ================= Part 1: exercises ================= */
 const EX = [
- { id:'ex-build', num:'1 · Learn the chord', title:'Build the chord',
+ { id:'ex-build', core:1, num:'1 · Learn the chord', title:'Build the chord',
    reuse:'Drag the notes to the keys',
    phone: phone(18, `Drag the notes to build <span style="color:${COL.C}">C</span>`,
      `<div class="col"><div style="display:flex;gap:14px">${tile('C','used')}${tile('E','lift')}${tile('G')}</div></div>
       <div class="chip" style="position:absolute;right:0;top:4px">Tip: <b>play one, skip one</b>, play one, skip one, play one</div>`,
      kbd({lit:{60:COL.C}, tg:{64:COL.E}})),
-   learn:`A chord is <b>3 notes played together</b>. Every basic chord has the same shape on the keys: play one, skip one, play one, skip one, play one. Learn the shape once and it builds C, Dm, Em, F, G and Am.`,
+   learn:`A chord is <b>3 notes played together</b>. The shape on the keys is always the same: play one, skip one, play one, skip one, play one. Learn it once and it builds C, Dm, Em, F, G and Am.`,
    team:`Triads are stacked thirds: root, 3rd, 5th. The same white-key shape gives all six chords of C major. Major vs minor is only the middle note (4 vs 3 semitones above the root), taught later by ear as "bright" vs "sad".` },
 
- { id:'ex-follow', num:'1 · Learn the chord', title:'Play the chords',
-   reuse:'Play the following notes',
-   phone: phone(24, `Play the chords`,
-     `<div style="display:flex;gap:12px;align-items:center">${card('C','fill','<span class="ok">✓</span>')}${card('G','fill')}${card('C')}${card('G')}</div>
-      <div class="chip" style="margin-left:14px"><b>New chord: G.</b> Same shape, moved up. It shares one key with C</div>`,
-     deck('G', litChord('G'))),
-   learn:`Each new chord is learned by switching to it from a chord the learner already knows: <b>C, then C to G, then F, then Am</b>. Every switch is a tiny song.`,
-   team:`C and G are neighbours on the circle and share the note G, so the first switch is easy to hear and to find. The order C → G → F → Am adds one chord at a time and ends on the four that play Perfect.` },
-
- { id:'ex-identify', num:'1 · Learn the chord', title:'Which chord is this?',
+ { id:'ex-identify', core:1, num:'1 · Learn the chord', title:'Which chord is this?',
    reuse:'Name the note (multiple choice)',
    phone: phone(20, `Which chord is this?`,
      `${spk('G')}${staff(300, 190, [{m:67,x:170},{m:71,x:170},{m:74,x:170}], 22)}
       <div class="chip" style="margin-left:6px"><b>3 notes on 3 lines:</b> one chord. The lowest note, G, names it</div>`,
      `<div style="display:flex;gap:16px;justify-content:center;flex:none">${card('C','sm')}${card('G','fill sm','<span class="ok">✓</span>')}${card('Am','sm')}${card('F','sm')}</div>`),
-   learn:`Hear it, see it on the staff, name it. Learners spot a chord by its <b>shape and its lowest note</b>, the same way they already read single notes in Music.`,
+   learn:`Hear the chord, see it on the staff and pick its name. <b>The lowest note gives the name</b>, so it works like reading single notes in Music today.`,
    team:`Root-position triads only at first, so the bottom note is always the name. Inversions come much later. Distractors are the other chords of the unit.` },
 
- { id:'ex-buildG', num:'1 · Learn the chord', title:'Choose the keys',
+ { id:'ex-buildG', core:1, num:'1 · Learn the chord', title:'Choose the keys',
    reuse:'Drag the notes to the keys',
    phone: phone(36, `Tap the 3 keys that make <span style="color:${COL.G}">G</span>`,
      `<div class="col"><div style="display:flex;gap:14px">${tile('G','used')}${tile('B','used')}${tile('D','lift')}</div></div>
       <div class="chip" style="position:absolute;right:0;top:4px">Same shape as C, moved up: <b>play one, skip one, play one</b></div>`,
      kbd({lit:{67:COL.G,71:COL.B}, tg:{74:COL.D}})),
-   learn:`The learner builds G with the same shape they used for C. <b>One shape, every chord:</b> moving it along the white keys gives the whole family.`,
+   learn:`Learners build G with the same shape they used for C, moved up the keys. <b>One shape makes every chord</b> in the family.`,
    team:`G-B-D. Shares one note (G) with C, so the move from C is easy to see and hear. The keys light in the chord's color only once it's learned.` },
+
+ { id:'ex-follow', core:1, num:'1 · Learn the chord', title:'Play the chords',
+   reuse:'Play the following notes',
+   phone: phone(24, `Play the chords`,
+     `<div style="display:flex;gap:12px;align-items:center">${card('C','fill','<span class="ok">✓</span>')}${card('G','fill')}${card('C')}${card('G')}</div>
+      <div class="chip" style="margin-left:14px"><b>New chord: G.</b> Same shape, moved up. It shares one key with C</div>`,
+     deck('G', litChord('G'))),
+   learn:`Learners switch between a chord they know and the new one, on the beat. The unit adds <b>one chord at a time: C, then G, then F, then Am</b>.`,
+   team:`C and G are neighbours on the circle and share the note G, so the first switch is easy to hear and to find. The order C → G → F → Am adds one chord at a time and ends on the four that play Perfect.` },
 
  { id:'ex-staff', num:'1 · Learn the chord', title:'Spot the snowman',
    reuse:'Drag to the note',
@@ -254,7 +257,7 @@ const EX = [
         ${staff(210, 150, [{m:60,x:96},{m:64,x:96},{m:67,x:96},{m:65,x:162},{m:69,x:162},{m:72,x:162}], 15)}
       </div>`,
      `<div style="display:flex;gap:14px;justify-content:center;flex:none">${tile('C','lift')}${tile('E','used')}${tile('G','used')}</div>`),
-   learn:`On the staff, a chord looks like a <b>snowman</b>: three notes stacked line-line-line or space-space-space. Learners start spotting chords in sheet music without counting notes.`,
+   learn:`On the staff, a chord looks like a <b>snowman</b>: 3 notes stacked on lines or in spaces. This helps learners spot chords in sheet music quickly.`,
    team:`Stacked thirds land on every other staff position, so every root-position triad is all lines or all spaces. C (C-E-G) is lines, F (F-A-C) is spaces. This builds on the note-reading units Music already has.` },
 
  { id:'ex-missing', num:'2 · Hear how chords connect', title:'Which chord is missing?',
@@ -263,7 +266,7 @@ const EX = [
      `${spk('C G Am F')}<div style="display:flex;gap:12px;align-items:center;margin-left:10px">${card('C','fill')}${card('G','fill')}${card('Am','fill','<span class="ok">✓</span>')}${card('F','fill')}</div>
       <div class="chip" style="margin-left:8px">Nice! <b>Am</b> shares 2 notes with C, so it slots right in</div>`,
      deck('Am', litChord('Am'))),
-   learn:`Hear a progression with one chord missing, then play it on the pads. The answer is heard, not memorised: learners pick up <b>which chords follow which</b>, and see the chord's keys light up as they answer.`,
+   learn:`Learners hear 4 chords with one missing, then play the missing one on the pads. Over time they learn <b>which chords follow which</b> by ear.`,
    team:`Am is C's relative minor: it shares 2 of 3 notes with C, so it can stand in for it. Distractors are near misses from the same key (G, F), which trains the ear on what each chord does, not just its pitch.` },
 
  { id:'ex-cadence', num:'2 · Hear how chords connect', title:'Does this line sound finished?',
@@ -273,7 +276,7 @@ const EX = [
         ${[['C','HOME'],['F','AWAY'],['G','PULL HOME'],['C','HOME']].map(([c,j],i)=>`<div>${card(c, i===3?'fill':'')}<div class="job">${j}</div></div>`).join('<div class="dash" style="margin-top:28px">–</div>')}
       </div>`,
      `<div style="display:flex;gap:14px;flex:none"><div class="ans sel">Sounds finished<small>like a full stop</small></div><div class="ans">Sounds like a question<small>left hanging</small></div></div>`),
-   learn:`Lines of music end like sentences: some close, some ask. Every chord has a job: <b>home, away, pull home</b>. Learners hear the difference long before they'd ever see the word "cadence".`,
+   learn:`Some lines of music sound finished and some sound like a question. Learners <b>hear the difference first</b>. The theory words can come later.`,
    team:`Tonic (home: C, Am), predominant (away: F, Dm), dominant (pull: G). G → C is an authentic cadence (full stop), F → C is plagal ("amen"), ending on G is a half cadence (question), G → Am is deceptive (plot twist). See the punctuation panel below.` },
 
  { id:'ex-bank', num:'3 · Build progressions', title:'Build the progression you hear',
@@ -284,7 +287,7 @@ const EX = [
         <div class="bank">${ctile('C','used')}${ctile('Am','used')}${ctile('F','used')}${ctile('G','lift')}${ctile('Dm')}${ctile('Em')}</div>
       </div>`,
      `<div style="display:flex;justify-content:space-between;align-items:center;flex:none"><div class="chip" style="max-width:none">You're building <b>Perfect</b></div><button class="btn">CHECK</button></div>`),
-   learn:`Like building a sentence from word tiles. Chords are the words, the progression is the sentence. <b>The same 4 chords in a new order make a new song.</b>`,
+   learn:`Learners build the progression from chord tiles, like building a sentence from word tiles. <b>The same 4 chords in a new order make a new song.</b>`,
    team:`Progression patterns are the set phrases of the grammar: C–Am–F–G (Perfect, Stand By Me), C–G–Am–F (Let It Be), Am–F–C–G (Zombie). Distractor tiles (Dm, Em) are real chords from the same key, so wrong answers still sound musical.` },
 
  { id:'ex-key', num:'4 · Take it to a new key', title:'Same pattern, new key',
@@ -296,15 +299,14 @@ const EX = [
       </div>
       <div class="chip" style="position:absolute;right:0;top:0">Each chord moves the same distance. <b>Am</b> in C becomes ? in G</div>`,
      `<div class="bank" style="justify-content:center;flex:none">${ctile('Em','lift','<span class="new">NEW</span>')}${ctile('Am')}${ctile('Bm')}${ctile('F')}</div>`),
-   learn:`A song works in any key: the pattern stays, the chords change. Moving to a neighbouring key adds <b>just 2 new chords</b>, and the rest are chords they already know.`,
+   learn:`Learners play a pattern they know in a new key, where <b>only 2 chords are new</b>. This is a great stretch goal, but it may be too advanced for most Music learners, so it can wait until after the first version.`,
    team:`The pattern is the grammar: it's the same sentence in C (C G Am F) or in G (G D Em C). C → G is one step on the circle of fifths, so 4 of 6 chords carry over (C, G, Am, Em). The path walks the circle, so review is built in.` },
 ];
 document.getElementById('exercises').innerHTML = EX.map(e=>`
   <section class="card" id="${e.id}">
-    <div class="num">${e.num}</div><h2>${e.title}</h2>
+    <div class="num"><span class="kind${e.core?'':' idea'}">${e.core?'CORE':'IDEA'}</span>${e.num}</div><h2>${e.title}</h2>
     <div class="row">${e.phone}
-      <aside><div class="reuse">Reuses: ${e.reuse}</div>
-        <h4>What the learner gets</h4><p>${e.learn}</p>
+      <aside><h4>What the learner gets</h4><p>${e.learn}</p>
         <div class="tm"><h4>Theory underneath</h4><p>${e.team}</p></div></aside>
     </div>
   </section>`).join('');
@@ -355,9 +357,9 @@ const CAD = [
   ['G','Am','!?','Plot twist','Expects home, lands on its minor stand-in','C F G Am'],
 ];
 const PROGS = [
-  ['C – G – Am – F','the "four chords" pop order',['C','G','Am','F'],'<b>Let It Be</b> (The Beatles), and countless pop songs'],
+  ['C – G – Am – F','the "four chords" pop order',['C','G','Am','F'],'<b>Let It Be</b> (The Beatles), <b>Someone Like You</b> (Adele), <b>Don\'t Stop Believin\'</b> (Journey)'],
   ['C – Am – F – G','the "50s" order',['C','Am','F','G'],'<b>Perfect</b> (Ed Sheeran), <b>Stand By Me</b> (Ben E. King)'],
-  ['Am – F – C – G','the same 4, starting sad',['Am','F','C','G'],'<b>Zombie</b> (The Cranberries)'],
+  ['Am – F – C – G','the same 4, starting sad',['Am','F','C','G'],'<b>Zombie</b> (The Cranberries), <b>Despacito</b> (Luis Fonsi ft. Daddy Yankee)'],
 ];
 document.getElementById('team').innerHTML = `
   <section class="panel" id="t-circle">
@@ -407,11 +409,15 @@ document.getElementById('team').innerHTML = `
 
   <section class="panel wide" id="t-patterns">
     <h3>Same 4 chords, new order, new song</h3>
-    <p class="lead">The order is what makes the song. <b>Learn 4 chords and 3 patterns, and hundreds of songs open up.</b> Songs shown in C.</p>
+    <p class="lead">The order is what makes the song. <b>Learn 4 chords and 3 patterns, and hundreds of songs open up.</b> Songs shown in C; most originals are in other keys.</p>
     ${PROGS.map(([rn,sub,cs,songs])=>`<div class="prog"><div class="rn">${rn}<small>${sub}</small></div>
       <div class="cs">${cs.map(c=>card(c,'fill sm')).join('<span class="dash">–</span>')}<button class="spk" style="width:46px;height:46px;border-radius:13px;margin-left:10px" data-play="${cs.join(' ')} ${cs.join(' ')}">${SPK}</button></div>
-      <div class="songs">${songs}<span class="tag">verify</span></div></div>`).join('')}
+      <div class="songs">${songs}</div></div>`).join('')}
   </section>`;
+
+/* ================= fit the page to the window (48px margin either side) ================= */
+function fitPage(){ const w=document.querySelector('.wrap'); w.style.zoom = Math.min(1, (innerWidth-96)/1296); }
+addEventListener('resize', fitPage); fitPage();
 
 /* ================= audio (tap ▶ to hear) ================= */
 let ac;
